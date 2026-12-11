@@ -1,6 +1,6 @@
 @include("admin::grid.table-header")
 
-        <div class="table-responsive" autocomplete="off">
+        <div class="table-responsive grid-table-scroll" autocomplete="off">
             <table class="table grid-table table-sm table-hover select-table" id="{{ $grid->tableID }}">
 
                 <thead>

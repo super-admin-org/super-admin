@@ -44,6 +44,64 @@ Add `admin:upgrade` to the `post-update-cmd` scripts of your application's `comp
 
 > **Production databases:** With `--no-interaction`, `admin:upgrade` does **not** migrate a production database (`APP_ENV=production`); it prints the pending migrations instead. Review them, back up the database, then run `php artisan admin:upgrade --force` (or `php artisan migrate --force`) as part of your deployment.
 
+## Adding the New Menu Items
+
+Updating never changes your menu. The default menu items are created only once, by `php artisan admin:install`, so an installation that started on an older version does not show the pages added later. Add them with the commands below. Each command checks first and never creates a duplicate, so you can run it as often as you like, for example on every deployment.
+
+| Page | Where it appears | Command |
+|------|------------------|---------|
+| **Templates** | Sidebar, under **Admin** | `php artisan admin:template --menu` |
+| **Two-factor** | User menu (top right), not the sidebar | None needed |
+| Extension pages | Sidebar | `php artisan admin:import <extension>` |
+
+### Templates
+
+```bash
+php artisan admin:template --menu
+```
+
+It adds the **Templates** item (URI `auth/templates`, icon `icon-palette`) under the same parent as the **Menu** item, normally **Admin**. It also adds `/auth/templates` to the HTTP path of the **Auth management** permission. Run again, it only prints `Menu item "Templates" already exists.` It finds the item by its URI, so renaming or moving it does not cause a duplicate. Available from 2.0.0.
+
+### Extensions
+
+```bash
+php artisan admin:import log-viewer
+```
+
+Repeat for each installed extension that has a page: `api-tester`, `config`, `helpers`, `log-viewer`, `media-manager`, `page-designer`, `phpinfo`, `redis-manager`, `reporter`, `scheduling`. Without a name, the command lists the installed extensions to choose from. An existing permission is recognised by its slug and is never added twice.
+
+> **Renamed extension menu items.** `admin:import` recognises an existing menu item by its parent, title and URI together. If you renamed an extension's item or moved it to another parent, running the command again adds a second item. Skip `admin:import` for that extension.
+
+### Two-factor
+
+Two-factor needs no menu item. Each user opens it from the user menu at the top right (**Administrator > Two-factor**), and it needs no permission. Run `php artisan admin:upgrade` first, so its migration has run.
+
+### Safe on every deployment
+
+```bash
+php artisan admin:upgrade --force && php artisan admin:template --menu
+```
+
+`--force` runs the migrations in production without asking, so back up the database first. To run both after every `composer update`, put them in the `post-update-cmd` scripts of your application's `composer.json`:
+
+```json
+"scripts": {
+    "post-update-cmd": [
+        "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+        "@php artisan admin:upgrade --no-interaction",
+        "@php artisan admin:template --menu"
+    ]
+}
+```
+
+Reload the admin page afterwards to see the new sidebar item.
+
+### Without a terminal
+
+1. Check that **Admin > Menu** has no **Templates** item yet. Adding it by hand does not check for duplicates.
+2. In **Admin > Menu**, add an item: Parent **Admin**, Title **Templates**, Icon `icon-palette`, URI `auth/templates`.
+3. In **Admin > Permission**, edit **Auth management** and add `/auth/templates` on a new line of the HTTP path.
+
 ## Upgrading from 1.x to 2.x
 
 `composer update super-admin-org/super-admin` does **not** install 2.x. Your `composer.json` asks for `^1.x` (for example `^1.2`), which means "1.2 or newer, but below 2.0", and Composer never crosses a major version on its own. You change the requirement, then update Super Admin and its extensions in one step.
@@ -117,7 +175,7 @@ It publishes the 2.x assets, runs the new migrations (the `admin_settings` table
 'template' => 'bootstrap-classic',
 ```
 
-or switch at any time in **Admin > Templates**. Existing installations do not have that menu item yet; add it, with its permission path, with:
+or switch at any time in **Admin > Templates**. Existing installations do not have that menu item yet; add it, with its permission path, with (see [Adding the New Menu Items](#adding-the-new-menu-items)):
 
 ```bash
 php artisan admin:template --menu

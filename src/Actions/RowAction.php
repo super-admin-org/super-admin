@@ -127,9 +127,10 @@ abstract class RowAction extends GridAction
     {
         $linkClass = ($this->parent->getActionClass() != "SuperAdmin\Admin\Grid\Displayers\Actions\Actions") ? 'dropdown-item' : '';
         $icon = $this->getIcon();
+        $title = htmlspecialchars(strip_tags((string) $this->name()), ENT_QUOTES);
 
         if ($href = $this->href()) {
-            return "<a href='{$href}' class='{$linkClass}'>{$icon}<span class='label'>{$this->name()}</span></a>";
+            return "<a href='{$href}' class='{$linkClass}' title='{$title}'>{$icon}<span class='label'>{$this->name()}</span></a>";
         }
 
         $this->addScript();
@@ -137,9 +138,10 @@ abstract class RowAction extends GridAction
         $attributes = $this->formatAttributes();
 
         return sprintf(
-            "<a data-_key='%s' href='javascript:void(0);' class='%s {$linkClass}' {$attributes}>{$icon}<span class='label'>%s</span></a>",
+            "<a data-_key='%s' href='javascript:void(0);' class='%s {$linkClass}' title='%s' {$attributes}>{$icon}<span class='label'>%s</span></a>",
             $this->getKey(),
             $this->getElementClass(),
+            $title,
             $this->asColumn ? $this->display($this->row($this->column->getName())) : $this->name()
         );
     }

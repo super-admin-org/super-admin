@@ -199,20 +199,20 @@
     @apply px-4 py-3 font-semibold bg-white/30;
   }
 
+  /* Row colours live in --sa-row-bg so sticky cells (selector/actions
+     columns) can paint the same colour opaquely over a white base. */
   .glass-table tbody tr {
     @apply border-b border-gray-200/60 transition-colors duration-150 cursor-pointer;
+    --sa-row-bg: rgba(255, 255, 255, 0.45);
+    background: var(--sa-row-bg);
   }
 
   .glass-table tbody tr:nth-child(odd) {
-    background: rgba(241, 245, 249, 0.65);
-  }
-
-  .glass-table tbody tr:nth-child(even) {
-    background: rgba(255, 255, 255, 0.45);
+    --sa-row-bg: rgba(241, 245, 249, 0.65);
   }
 
   .glass-table tbody tr:hover {
-    background: rgba(219, 234, 254, 0.75) !important;
+    --sa-row-bg: rgba(239, 246, 255, 0.95);
   }
 
   .glass-table tbody td {
@@ -232,36 +232,49 @@
     @apply text-primary-500;
   }
 
-  /* --- Grid Action Links (Edit / Show / Delete) --- */
+  /* --- Grid Action Buttons (Edit / Show / Delete) ---
+     A compact segmented toolbar: icon buttons with a tooltip (title),
+     labels only with $actions->showLabels() (adds .with-labels). */
   .__actions__div {
-    @apply flex items-center gap-1 flex-nowrap;
+    @apply inline-flex items-center gap-0.5 flex-nowrap rounded-lg p-0.5
+           bg-white ring-1 ring-gray-200/80 shadow-sm;
   }
 
   .__actions__div a {
-    @apply inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md font-medium
-           transition-all duration-150 no-underline whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1 h-7 px-2 rounded-md
+           text-xs font-medium text-gray-600 no-underline whitespace-nowrap
+           transition-colors duration-150 hover:bg-gray-100 hover:text-gray-900
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400;
+  }
+
+  .__actions__div a i {
+    @apply text-[13px] leading-none;
+  }
+
+  .__actions__div a i::before {
+    margin: 0 !important;
+  }
+
+  .__actions__div:not(.with-labels) a:has(> i) {
+    @apply w-7 px-0;
+  }
+
+  .__actions__div:not(.with-labels) a:has(> i) .label {
+    @apply sr-only;
   }
 
   .__actions__div a:has(.icon-pen),
   .__actions__div a:has(.icon-edit) {
-    @apply text-primary-600 bg-primary-50/60 hover:bg-primary-100/80 hover:text-primary-700;
+    @apply text-primary-600 hover:bg-primary-50 hover:text-primary-700;
   }
 
   .__actions__div a:has(.icon-eye) {
-    @apply text-emerald-600 bg-emerald-50/60 hover:bg-emerald-100/80 hover:text-emerald-700;
+    @apply text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700;
   }
 
   .__actions__div a:has(.icon-trash),
   .__actions__div a:has(.icon-times) {
-    @apply text-red-600 bg-red-50/60 hover:bg-red-100/80 hover:text-red-700;
-  }
-
-  .__actions__div a:not(:has(i)) {
-    @apply text-gray-600 bg-gray-50/60 hover:bg-gray-100/80;
-  }
-
-  .__actions__div .label {
-    @apply hidden sm:inline;
+    @apply text-red-500 hover:bg-red-50 hover:text-red-600;
   }
 
   /* --- Glass Badge --- */
@@ -1683,6 +1696,89 @@ body.sidebar-collapsed #sidebar nav span {
   display: none;
 }
 
+
+/* ============================================================
+   Grid: frozen selector / actions columns and selected rows
+   ------------------------------------------------------------
+   Outside @layer: the column-__row_selector__ / column-__actions__
+   classes are built at runtime ("column-{$name}"), so the Tailwind
+   content scan never sees them. The row checkbox sticks to the left
+   edge and the actions to the right edge of the horizontal scroller
+   (.grid-table-scroll, see grid/table.blade.php). Edge shadows show
+   only while other columns scroll underneath: admin.grid toggles
+   .sa-scroll-left / .sa-scroll-right on the scroller.
+   ============================================================ */
+
+.grid-table-scroll > .glass-table thead th {
+  background-color: #f8fafc;
+}
+
+.grid-table-scroll > .glass-table .column-__row_selector__,
+.grid-table-scroll > .glass-table .column-__actions__ {
+  position: sticky;
+  z-index: 2;
+  width: 1%;
+  white-space: nowrap;
+  transition: box-shadow 150ms ease;
+}
+
+.grid-table-scroll > .glass-table .column-__row_selector__ {
+  left: 0;
+}
+
+.grid-table-scroll > .glass-table .column-__actions__ {
+  right: 0;
+  text-align: right;
+}
+
+.grid-table-scroll > .glass-table thead .column-__row_selector__,
+.grid-table-scroll > .glass-table thead .column-__actions__ {
+  z-index: 3;
+}
+
+.grid-table-scroll > .glass-table tbody td.column-__row_selector__,
+.grid-table-scroll > .glass-table tbody td.column-__actions__ {
+  background: linear-gradient(var(--sa-row-bg), var(--sa-row-bg)), #fff;
+}
+
+.grid-table-scroll.sa-scroll-left > .glass-table .column-__row_selector__ {
+  box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.22);
+}
+
+.grid-table-scroll.sa-scroll-right > .glass-table .column-__actions__ {
+  box-shadow: -8px 0 10px -8px rgba(15, 23, 42, 0.22);
+}
+
+/* An open row-actions dropdown must paint above the next rows' sticky cells. */
+.grid-table-scroll > .glass-table td.column-__actions__:focus-within,
+.grid-table-scroll > .glass-table td.column-__actions__:has(.grid-actions-menu:not(.hidden)) {
+  z-index: 6;
+}
+
+/* Selected (checked) rows: tinted background plus a primary accent bar. */
+.glass-table tbody tr.selected {
+  --sa-row-bg: rgb(219, 234, 254);
+}
+
+.glass-table tbody tr.selected:hover {
+  --sa-row-bg: rgb(191, 219, 254);
+}
+
+.glass-table tbody tr.selected > td:first-child {
+  position: relative;
+}
+
+.grid-table-scroll > .glass-table tbody tr.selected > td:first-child {
+  position: sticky;
+}
+
+.glass-table tbody tr.selected > td:first-child::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--sa-primary, #3b82f6);
+}
 
 /* ============================================================
    Extension compatibility layer

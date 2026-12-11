@@ -35,14 +35,45 @@
                     document.querySelector('.table-responsive').style.overflow = "auto";
                 });
             }
+
+            admin.grid.init_scroll_shadows();
+            admin.grid.check_status();
+        },
+
+        // mark horizontal scrollers so frozen columns get an edge shadow
+        // only while other columns are scrolled underneath them
+        init_scroll_shadows : function(){
+
+            document.querySelectorAll(".grid-table-scroll").forEach(scroller => {
+                if (!scroller.dataset.scrollShadows){
+                    scroller.dataset.scrollShadows = 1;
+                    scroller.addEventListener("scroll", function(){
+                        admin.grid.update_scroll_shadows(scroller);
+                    }, {passive:true});
+                }
+                admin.grid.update_scroll_shadows(scroller);
+            });
+
+            if (!admin.grid.scroll_shadows_resize){
+                admin.grid.scroll_shadows_resize = true;
+                window.addEventListener("resize", function(){
+                    document.querySelectorAll(".grid-table-scroll").forEach(admin.grid.update_scroll_shadows);
+                });
+            }
+        },
+
+        update_scroll_shadows : function(scroller){
+
+            let max_scroll = scroller.scrollWidth - scroller.clientWidth;
+            scroller.classList.toggle("sa-scroll-left", scroller.scrollLeft > 1);
+            scroller.classList.toggle("sa-scroll-right", scroller.scrollLeft < max_scroll - 1);
         },
 
         select_all : function(event,checkbox){
 
-            let boxes = document.querySelectorAll(".grid-row-checkbox");
-            for (const box of boxes) {
-                box.click();
-            }
+            document.querySelectorAll(".grid-row-checkbox").forEach(box => {
+                box.checked = checkbox.checked;
+            });
             admin.grid.check_status();
         },
 
@@ -71,7 +102,11 @@
                 }
             })
 
-            document.getElementById("grid-select-all").checked = all_select;
+            let select_all = document.getElementById("grid-select-all");
+            if (select_all){
+                select_all.checked = all_select && num_selected > 0;
+                select_all.indeterminate = num_selected > 0 && !all_select;
+            }
 
             let elms = document.querySelectorAll(".show-on-rows-selected");
             elms.forEach(el=>{
