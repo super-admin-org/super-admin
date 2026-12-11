@@ -42,8 +42,9 @@
             admin.grid.check_status();
         },
 
-        // fixed header: the rows scroll inside a box that fits the screen, so the
-        // sticky header row, the horizontal scrollbar and the pagination stay visible
+        // fixed header: the rows scroll inside a box whose bottom edge, horizontal
+        // scrollbar and pagination stay at the bottom of the window. The box grows
+        // while the page scrolls up, until its header row docks under the top bar.
         init_fixed_header : function(){
 
             if (admin.grid.fixed_header_observer){
@@ -51,9 +52,19 @@
                 admin.grid.fixed_header_observer = null;
             }
 
-            if (!document.querySelector(".grid-table-scroll.grid-fixed-header")){
+            let scrollers = document.querySelectorAll(".grid-table-scroll.grid-fixed-header");
+            if (!scrollers.length){
                 return;
             }
+
+            scrollers.forEach(scroller => {
+                if (!scroller.dataset.fixedHeader){
+                    scroller.dataset.fixedHeader = 1;
+                    scroller.addEventListener("wheel", function(event){
+                        admin.grid.dock_on_wheel(event, scroller);
+                    }, {passive:false});
+                }
+            });
 
             admin.grid.fit_fixed_headers();
 
@@ -65,33 +76,80 @@
                 admin.grid.fixed_header_observer.observe(document.getElementById("pjax-container") || document.body);
             }
 
-            if (!admin.grid.fixed_header_resize){
-                admin.grid.fixed_header_resize = true;
+            if (!admin.grid.fixed_header_listeners){
+                admin.grid.fixed_header_listeners = true;
                 window.addEventListener("resize", admin.grid.fit_fixed_headers);
+                window.addEventListener("scroll", function(){
+                    if (!admin.grid.fixed_header_frame){
+                        admin.grid.fixed_header_frame = window.requestAnimationFrame(function(){
+                            admin.grid.fixed_header_frame = null;
+                            admin.grid.fit_fixed_headers();
+                        });
+                    }
+                }, {passive:true});
             }
+        },
+
+        // bottom edge of the app's sticky top bar (0 when the bar scrolls away)
+        sticky_bar_bottom : function(){
+
+            let header = document.querySelector("body header");
+            if (!header || !["sticky", "fixed"].includes(getComputedStyle(header).position)){
+                return 0;
+            }
+            return Math.max(0, header.getBoundingClientRect().bottom);
         },
 
         fit_fixed_headers : function(){
 
-            let header = document.querySelector("body header");
-            let sticky_bar = header && ["sticky", "fixed"].includes(getComputedStyle(header).position) ? header.offsetHeight : 0;
+            let sticky_bar = admin.grid.sticky_bar_bottom();
+            let gap = 12;
 
             document.querySelectorAll(".grid-table-scroll.grid-fixed-header").forEach(scroller => {
 
-                let footer = 0;
-                for (let el = scroller.nextElementSibling; el; el = el.nextElementSibling){
-                    footer += el.offsetHeight;
+                let spacer = scroller.parentElement.querySelector(":scope > .grid-dock-spacer");
+                if (!spacer){
+                    spacer = document.createElement("div");
+                    spacer.className = "grid-dock-spacer";
+                    spacer.setAttribute("aria-hidden", "true");
+                    scroller.parentElement.appendChild(spacer);
                 }
 
-                let page_top = scroller.getBoundingClientRect().top + window.scrollY;
-                let fits_on_load = window.innerHeight - page_top - footer - 24;
-                let fits_when_scrolled = window.innerHeight - sticky_bar - footer - 24;
-                let height = fits_on_load >= 300 ? fits_on_load : Math.max(300, fits_when_scrolled);
+                let footer = 0;
+                for (let el = scroller.nextElementSibling; el; el = el.nextElementSibling){
+                    if (el !== spacer){
+                        footer += el.offsetHeight;
+                    }
+                }
+
+                let top = scroller.getBoundingClientRect().top;
+                let docked = Math.max(240, window.innerHeight - sticky_bar - footer - gap);
+                let height = Math.min(docked, Math.max(240, window.innerHeight - Math.max(top, sticky_bar) - footer - gap));
+                let content = scroller.scrollHeight;
 
                 scroller.style.setProperty("--sa-grid-max-height", Math.round(height) + "px");
-            });
 
-            document.querySelectorAll(".grid-table-scroll").forEach(admin.grid.update_scroll_shadows);
+                // keep the page as tall as with a docked box, so it can scroll that far
+                spacer.style.height = Math.max(0, Math.round(Math.min(content, docked) - Math.min(content, height))) + "px";
+            });
+        },
+
+        // while the box has not docked yet, the wheel scrolls the page first
+        dock_on_wheel : function(event, scroller){
+
+            if (event.deltaY <= 0 || event.ctrlKey || event.shiftKey || scroller.scrollHeight <= scroller.clientHeight){
+                return;
+            }
+
+            let undocked = scroller.getBoundingClientRect().top - admin.grid.sticky_bar_bottom();
+            if (undocked <= 1){
+                return;
+            }
+
+            let delta = event.deltaY * (event.deltaMode === 1 ? 16 : (event.deltaMode === 2 ? window.innerHeight : 1));
+            event.preventDefault();
+            window.scrollBy({top: Math.min(delta, undocked), behavior: "instant"});
+            admin.grid.fit_fixed_headers();
         },
 
         // mark horizontal scrollers so frozen columns get an edge shadow

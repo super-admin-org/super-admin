@@ -118,13 +118,23 @@ $grid->batchActions(function ($batch) {
 
 ## Action Display Styles
 
+By default each row shows its actions as buttons. In Tailwind Light they are compact icon buttons in one toolbar; hover a button to see its name. Bootstrap Classic shows icons too. To show the names next to the icons:
+
 ```php
-// Dropdown menu (default)
+$grid->actions(function ($actions) {
+    $actions->showLabels();
+});
+```
+
+Other styles:
+
+```php
+// Inline buttons (default, set by 'grid_action_class' in config/admin.php)
+$grid->setActionClass(\SuperAdmin\Admin\Grid\Displayers\Actions\Actions::class);
+
+// Dropdown menu
 $grid->setActionClass(\SuperAdmin\Admin\Grid\Displayers\Actions\DropdownActions::class);
 
 // Context menu (right-click)
 $grid->setActionClass(\SuperAdmin\Admin\Grid\Displayers\Actions\ContextMenuActions::class);
-
-// Inline buttons
-$grid->setActionClass(\SuperAdmin\Admin\Grid\Displayers\Actions\Actions::class);
 ```

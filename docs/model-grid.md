@@ -83,9 +83,22 @@ $grid->disablePagination();      // Hide pagination
 $grid->disableColumnSelector();  // Hide column selector
 ```
 
+## Scrolling and Selecting Rows
+
+![A grid scrolled down and to the right, with two rows checked](images/grid-frozen-columns.png)
+
+Long and wide grids stay easy to work with, in both templates:
+
+- **Frozen header and footer.** The rows scroll inside a box whose bottom edge, horizontal scrollbar and slim pagination bar stay at the bottom of the window. Scrolling down first moves the page until the header row docks under the top bar, so the rows get almost the whole screen; then the rows scroll. Scrolling back up reverses this.
+- **Frozen checkbox and Action columns.** The row checkboxes stay at the left edge and the **Action** column at the right edge while the other columns scroll sideways. A soft shadow on their inner edge shows that columns are scrolled underneath.
+- **Checked rows.** A checked row gets a blue bar on its left edge and a tinted background: blue in Tailwind Light, the theme's selection colour in Bootstrap Classic. Click an empty part of a row to check or uncheck it. The header checkbox checks or unchecks every row on the page, and shows a dash when only some are checked.
+- **Batch actions.** With rows checked, the **n items selected** button opens the batch actions. **Batch edit** opens the edit form of the first checked row and moves on to the next one after each save. **Batch delete** asks for confirmation, then deletes them all. See [Batch Actions](model-grid-actions.md#batch-actions).
+
+To let the page scroll the whole table instead, call `$grid->disableFixedHeader()` (see [Layout Options](#layout-options)). The frozen columns and the row marking stay.
+
 ## Layout Options
 
-The rows of a grid scroll inside a box that fits the screen, so the header row, the horizontal scrollbar and the pagination stay visible. To turn this off for every grid, add `Grid::init(fn ($grid) => $grid->disableFixedHeader());` to `app/Admin/bootstrap.php`.
+The rows of a grid scroll inside a box that docks under the top bar, so the header row, the horizontal scrollbar and the pagination stay visible (see [Scrolling and Selecting Rows](#scrolling-and-selecting-rows)). To turn this off for every grid, add `Grid::init(fn ($grid) => $grid->disableFixedHeader());` to `app/Admin/bootstrap.php`.
 
 ```php
 // The header row stays visible while the rows scroll (default since 2.0.6)
