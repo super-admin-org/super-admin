@@ -26,7 +26,8 @@
             });
 
           // allow dropdown to extend outside responsive table
-            let table = document.querySelector('.table-responsive');
+            // (not for fixed-header grids: their scroll box must keep its height)
+            let table = document.querySelector('.table-responsive:not(.grid-fixed-header)');
             if (table){
                 table.addEventListener('show.bs.dropdown', function (event) {
                     document.querySelector('.table-responsive').style.overflow = "inherit";
@@ -37,7 +38,60 @@
             }
 
             admin.grid.init_scroll_shadows();
+            admin.grid.init_fixed_header();
             admin.grid.check_status();
+        },
+
+        // fixed header: the rows scroll inside a box that fits the screen, so the
+        // sticky header row, the horizontal scrollbar and the pagination stay visible
+        init_fixed_header : function(){
+
+            if (admin.grid.fixed_header_observer){
+                admin.grid.fixed_header_observer.disconnect();
+                admin.grid.fixed_header_observer = null;
+            }
+
+            if (!document.querySelector(".grid-table-scroll.grid-fixed-header")){
+                return;
+            }
+
+            admin.grid.fit_fixed_headers();
+
+            // refit when content above the grid changes height (filter box, alerts)
+            if (window.ResizeObserver){
+                admin.grid.fixed_header_observer = new ResizeObserver(function(){
+                    window.requestAnimationFrame(admin.grid.fit_fixed_headers);
+                });
+                admin.grid.fixed_header_observer.observe(document.getElementById("pjax-container") || document.body);
+            }
+
+            if (!admin.grid.fixed_header_resize){
+                admin.grid.fixed_header_resize = true;
+                window.addEventListener("resize", admin.grid.fit_fixed_headers);
+            }
+        },
+
+        fit_fixed_headers : function(){
+
+            let header = document.querySelector("body header");
+            let sticky_bar = header && ["sticky", "fixed"].includes(getComputedStyle(header).position) ? header.offsetHeight : 0;
+
+            document.querySelectorAll(".grid-table-scroll.grid-fixed-header").forEach(scroller => {
+
+                let footer = 0;
+                for (let el = scroller.nextElementSibling; el; el = el.nextElementSibling){
+                    footer += el.offsetHeight;
+                }
+
+                let page_top = scroller.getBoundingClientRect().top + window.scrollY;
+                let fits_on_load = window.innerHeight - page_top - footer - 24;
+                let fits_when_scrolled = window.innerHeight - sticky_bar - footer - 24;
+                let height = fits_on_load >= 300 ? fits_on_load : Math.max(300, fits_when_scrolled);
+
+                scroller.style.setProperty("--sa-grid-max-height", Math.round(height) + "px");
+            });
+
+            document.querySelectorAll(".grid-table-scroll").forEach(admin.grid.update_scroll_shadows);
         },
 
         // mark horizontal scrollers so frozen columns get an edge shadow

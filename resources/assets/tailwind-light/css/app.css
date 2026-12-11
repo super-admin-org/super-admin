@@ -1710,7 +1710,19 @@ body.sidebar-collapsed #sidebar nav span {
    ============================================================ */
 
 .grid-table-scroll > .glass-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   background-color: #f8fafc;
+  box-shadow: inset 0 -1px 0 #e2e8f0;
+}
+
+/* Fixed header (default, see Grid::disableFixedHeader()): the rows scroll inside
+   a box that fits the screen, so the sticky header row and the horizontal
+   scrollbar stay visible. admin.grid sets --sa-grid-max-height to fit the page. */
+.grid-table-scroll.grid-fixed-header {
+  overflow: auto;
+  max-height: var(--sa-grid-max-height, calc(100vh - 12rem));
 }
 
 .grid-table-scroll > .glass-table .column-__row_selector__,
@@ -1733,7 +1745,7 @@ body.sidebar-collapsed #sidebar nav span {
 
 .grid-table-scroll > .glass-table thead .column-__row_selector__,
 .grid-table-scroll > .glass-table thead .column-__actions__ {
-  z-index: 3;
+  z-index: 5;
 }
 
 .grid-table-scroll > .glass-table tbody td.column-__row_selector__,
@@ -1747,6 +1759,14 @@ body.sidebar-collapsed #sidebar nav span {
 
 .grid-table-scroll.sa-scroll-right > .glass-table .column-__actions__ {
   box-shadow: -8px 0 10px -8px rgba(15, 23, 42, 0.22);
+}
+
+.grid-table-scroll.sa-scroll-left > .glass-table thead .column-__row_selector__ {
+  box-shadow: inset 0 -1px 0 #e2e8f0, 8px 0 10px -8px rgba(15, 23, 42, 0.22);
+}
+
+.grid-table-scroll.sa-scroll-right > .glass-table thead .column-__actions__ {
+  box-shadow: inset 0 -1px 0 #e2e8f0, -8px 0 10px -8px rgba(15, 23, 42, 0.22);
 }
 
 /* An open row-actions dropdown must paint above the next rows' sticky cells. */

@@ -221,7 +221,20 @@ body .table.allow-wrap tr td{
 /* while other columns scroll beneath the frozen ones.      */
 /*---------------------------------------------------------*/
 
+.grid-table-scroll.grid-fixed-header {
+    overflow: auto;
+    max-height: var(--sa-grid-max-height, calc(100vh - 12rem));
+}
+
 .grid-table-scroll > .table {
+
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: linear-gradient(var(--bs-table-striped-bg), var(--bs-table-striped-bg)), #fff;
+        box-shadow: inset 0 -2px 0 var(--table-border-color);
+    }
 
     .column-__row_selector__,
     .column-__actions__ {
@@ -244,8 +257,7 @@ body .table.allow-wrap tr td{
 
     thead .column-__row_selector__,
     thead .column-__actions__ {
-        z-index: 3;
-        background: linear-gradient(var(--bs-table-striped-bg), var(--bs-table-striped-bg)), #fff;
+        z-index: 5;
     }
 
     tr.selected > .column-__row_selector__,
@@ -265,6 +277,14 @@ body .table.allow-wrap tr td{
 
 .grid-table-scroll.sa-scroll-right > .table .column-__actions__ {
     box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg), -8px 0 10px -8px rgba(0, 0, 0, 0.2);
+}
+
+.grid-table-scroll.sa-scroll-left > .table thead .column-__row_selector__ {
+    box-shadow: inset 0 -2px 0 var(--table-border-color), 8px 0 10px -8px rgba(0, 0, 0, 0.2);
+}
+
+.grid-table-scroll.sa-scroll-right > .table thead .column-__actions__ {
+    box-shadow: inset 0 -2px 0 var(--table-border-color), -8px 0 10px -8px rgba(0, 0, 0, 0.2);
 }
 
 .grid-table tr.selected > td:first-child {

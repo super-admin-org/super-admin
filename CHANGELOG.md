@@ -6,6 +6,16 @@ Documentation: https://super-admin.org/laravel/
 
 ### Changed
 
+- Grids in both templates: the header row stays visible while the rows scroll. The rows scroll inside a box that fits the screen, so the header row, the horizontal scrollbar and the pagination stay on screen without scrolling to the end of the table. Turn it off for one grid with `$grid->disableFixedHeader()`, or for every grid with `Grid::init(fn ($grid) => $grid->disableFixedHeader());` in `app/Admin/bootstrap.php`. `$grid->fixHeader()`, which only worked in Bootstrap Classic and stopped the table scrolling sideways, now just turns this behaviour on.
+
+### Fixed
+
+- v2.0.4 and v2.0.5 still reported version 2.0.3 (`Admin::VERSION`, the footer and `version.txt`).
+
+## v2.0.5 - 2026-12-11
+
+### Changed
+
 - Grids in both templates: the row checkbox column is frozen at the left edge and the **Action** column at the right edge, so both stay visible while a wide grid scrolls sideways. A soft shadow marks a frozen column only while other columns scroll beneath it. In Bootstrap Classic this replaces the white overlay that covered the last data columns.
 - Grids in both templates: checked rows have a blue bar on the left edge. In Tailwind Light their background is also a stronger blue than the hover colour; Bootstrap Classic keeps its `--bs-table-selected-bg` colour. The select-all box shows a dash when only some rows are checked.
 - Tailwind template grids: Edit / Show / Delete are now compact icon buttons in one toolbar, each with a tooltip. Call `$actions->showLabels()` in `$grid->actions()` to show the text labels as well. Row actions in both templates carry a `title` attribute with their name.
@@ -13,6 +23,10 @@ Documentation: https://super-admin.org/laravel/
 ### Fixed
 
 - Grid select-all toggled each row instead of setting it. With some rows already checked, ticking the header box unchecked those rows and checked the others. It now checks or unchecks every row, as its own state says.
+
+## v2.0.4 - 2026-11-21
+
+### Fixed
 
 - A minified bundle (`php artisan admin:minify`) was served to every template, so a bundle left over from 1.x loaded the Bootstrap Classic styles and old JavaScript into Tailwind Light (blank strip next to the sidebar) and replaced the app's own `Admin::css()` / `Admin::js()` files. The manifest now records the template it was built for and is only used while that template is active; manifests from 1.x are ignored.
 - Flash messages set as plain strings (`back()->with('success', 'Saved')`) showed an empty alert in both templates; the new `admin_flash_message()` helper reads strings, message bags, their JSON-serialized arrays and plain `title` / `message` arrays. A plain-string `errors` flash no longer fails with "Call to a member function hasBag() on string". The alert heading is only shown when there is a title.

@@ -157,6 +157,7 @@ class Grid
         'show_column_selector' => true,
         'show_define_empty_page' => true,
         'show_perpage_selector' => true,
+        'fixed_header' => true,
     ];
 
     /**
@@ -668,6 +669,25 @@ class Grid
     public function disableCreateButton(bool $disable = true)
     {
         return $this->option('show_create_btn', ! $disable);
+    }
+
+    /**
+     * Stop freezing the header row. By default the table scrolls inside a box that fits
+     * the screen, so its header row and horizontal scrollbar always stay visible.
+     *
+     * @return $this
+     */
+    public function disableFixedHeader(bool $disable = true)
+    {
+        return $this->option('fixed_header', ! $disable);
+    }
+
+    /**
+     * If the header row stays visible while the rows scroll.
+     */
+    public function hasFixedHeader(): bool
+    {
+        return (bool) $this->option('fixed_header');
     }
 
     /**

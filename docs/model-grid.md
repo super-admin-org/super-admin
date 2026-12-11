@@ -85,9 +85,11 @@ $grid->disableColumnSelector();  // Hide column selector
 
 ## Layout Options
 
+The rows of a grid scroll inside a box that fits the screen, so the header row, the horizontal scrollbar and the pagination stay visible. To turn this off for every grid, add `Grid::init(fn ($grid) => $grid->disableFixedHeader());` to `app/Admin/bootstrap.php`.
+
 ```php
-// Fix header when scrolling
-$grid->fixHeader();
+// The header row stays visible while the rows scroll (default since 2.0.6)
+$grid->disableFixedHeader();   // let the page scroll the whole table instead
 
 // Fix first N and last N columns when scrolling horizontally
 $grid->fixColumns(3, -2);
