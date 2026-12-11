@@ -2,20 +2,22 @@
 
 Documentation: https://super-admin.org/laravel/
 
-## v2.0.7 - 2026-12-11
+## v2.0.8 - 2026-12-11
 
 ### Added
 
 - Grids: `$grid->disableFrozenColumns()` lets the checkbox and Action columns scroll sideways with the other columns, and `$grid->disableFixedFooter()` puts the pagination bar below the table. With `$grid->disableFixedHeader()`, each frozen part of a grid can now be turned off on its own, for one grid or for every grid through `Grid::init()`.
 
+### Fixed
+
+- v2.0.4 to v2.0.7 still reported version 2.0.3 (`Admin::VERSION`, the footer and `version.txt`); this release reports 2.0.8.
+
+## v2.0.7 - 2026-12-11
+
 ### Changed
 
 - Grids: the scroll box of the fixed header now grows while the page scrolls. Its bottom edge, horizontal scrollbar and the pagination stay at the bottom of the window, and scrolling down first moves the page until the header row docks under the top bar, so the rows get almost the whole screen; then the rows scroll. Scrolling back up reverses this.
 - Grids: the pagination bar is slimmer, in one line with smaller page buttons and per-page selector.
-
-### Fixed
-
-- v2.0.4 to v2.0.6 still reported version 2.0.3 (`Admin::VERSION`, the footer and `version.txt`); this release reports 2.0.7.
 
 ## v2.0.6 - 2026-12-11
 

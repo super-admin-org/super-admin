@@ -122,7 +122,7 @@ Grid::init(function (Grid $grid) {
 
 Pass `false` to turn a part back on for one grid, for example `$grid->disableFrozenColumns(false)`. Checked rows and batch actions work whichever parts are frozen.
 
-> `disableFixedFooter()` and `disableFrozenColumns()` need version 2.0.7 or later. On 2.0.6, use `$grid->fixedFooter(false)` for the pagination bar; the columns cannot be unfrozen there.
+> `disableFixedFooter()` and `disableFrozenColumns()` need version 2.0.8 or later. On older versions, use `$grid->fixedFooter(false)` for the pagination bar; the columns cannot be unfrozen there.
 
 ## Layout Options
 
