@@ -158,6 +158,7 @@ class Grid
         'show_define_empty_page' => true,
         'show_perpage_selector' => true,
         'fixed_header' => true,
+        'frozen_columns' => true,
     ];
 
     /**
@@ -327,7 +328,7 @@ class Grid
     }
 
     /**
-     * Set FixedFooter.
+     * Keep the pagination bar pinned to the bottom of the screen (default).
      *
      * @return $this
      */
@@ -336,6 +337,16 @@ class Grid
         $this->fixedFooter = $set;
 
         return $this;
+    }
+
+    /**
+     * Stop pinning the pagination bar to the bottom of the screen: it then sits below the table.
+     *
+     * @return $this
+     */
+    public function disableFixedFooter(bool $disable = true)
+    {
+        return $this->fixedFooter(! $disable);
     }
 
     /**
@@ -688,6 +699,25 @@ class Grid
     public function hasFixedHeader(): bool
     {
         return (bool) $this->option('fixed_header');
+    }
+
+    /**
+     * Stop freezing the row checkbox and action columns. By default they stick to the
+     * left and right edges while the other columns scroll sideways.
+     *
+     * @return $this
+     */
+    public function disableFrozenColumns(bool $disable = true)
+    {
+        return $this->option('frozen_columns', ! $disable);
+    }
+
+    /**
+     * If the row checkbox and action columns stay visible while the table scrolls sideways.
+     */
+    public function hasFrozenColumns(): bool
+    {
+        return (bool) $this->option('frozen_columns');
     }
 
     /**

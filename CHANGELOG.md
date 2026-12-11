@@ -2,15 +2,26 @@
 
 Documentation: https://super-admin.org/laravel/
 
-## Unreleased
+## v2.0.7 - 2026-12-11
+
+### Added
+
+- Grids: `$grid->disableFrozenColumns()` lets the checkbox and Action columns scroll sideways with the other columns, and `$grid->disableFixedFooter()` puts the pagination bar below the table. With `$grid->disableFixedHeader()`, each frozen part of a grid can now be turned off on its own, for one grid or for every grid through `Grid::init()`.
 
 ### Changed
 
-- Grids in both templates: the header row stays visible while the rows scroll. The rows scroll inside a box whose bottom edge, horizontal scrollbar and pagination stay at the bottom of the window. Scrolling down first moves the page until the header row docks under the top bar, so the rows get almost the whole screen; then the rows scroll. The pagination bar is slimmer: one line, smaller page buttons and per-page selector. Turn it off for one grid with `$grid->disableFixedHeader()`, or for every grid with `Grid::init(fn ($grid) => $grid->disableFixedHeader());` in `app/Admin/bootstrap.php`. `$grid->fixHeader()`, which only worked in Bootstrap Classic and stopped the table scrolling sideways, now just turns this behaviour on.
+- Grids: the scroll box of the fixed header now grows while the page scrolls. Its bottom edge, horizontal scrollbar and the pagination stay at the bottom of the window, and scrolling down first moves the page until the header row docks under the top bar, so the rows get almost the whole screen; then the rows scroll. Scrolling back up reverses this.
+- Grids: the pagination bar is slimmer, in one line with smaller page buttons and per-page selector.
 
 ### Fixed
 
-- v2.0.4 and v2.0.5 still reported version 2.0.3 (`Admin::VERSION`, the footer and `version.txt`).
+- v2.0.4 to v2.0.6 still reported version 2.0.3 (`Admin::VERSION`, the footer and `version.txt`); this release reports 2.0.7.
+
+## v2.0.6 - 2026-12-11
+
+### Changed
+
+- Grids in both templates: the header row stays visible while the rows scroll. The rows scroll inside a box that fits the screen, so the header row, the horizontal scrollbar and the pagination stay on screen without scrolling to the end of the table. Turn it off for one grid with `$grid->disableFixedHeader()`, or for every grid with `Grid::init(fn ($grid) => $grid->disableFixedHeader());` in `app/Admin/bootstrap.php`. `$grid->fixHeader()`, which only worked in Bootstrap Classic and stopped the table scrolling sideways, now just turns this behaviour on.
 
 ## v2.0.5 - 2026-12-11
 

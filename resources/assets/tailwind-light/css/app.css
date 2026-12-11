@@ -1704,7 +1704,8 @@ body.sidebar-collapsed #sidebar nav span {
    classes are built at runtime ("column-{$name}"), so the Tailwind
    content scan never sees them. The row checkbox sticks to the left
    edge and the actions to the right edge of the horizontal scroller
-   (.grid-table-scroll, see grid/table.blade.php). Edge shadows show
+   (.grid-table-scroll.grid-frozen-columns, see grid/table.blade.php and
+   Grid::disableFrozenColumns()). Edge shadows show
    only while other columns scroll underneath: admin.grid toggles
    .sa-scroll-left / .sa-scroll-right on the scroller.
    ============================================================ */
@@ -1725,8 +1726,8 @@ body.sidebar-collapsed #sidebar nav span {
   max-height: var(--sa-grid-max-height, calc(100vh - 12rem));
 }
 
-.grid-table-scroll > .glass-table .column-__row_selector__,
-.grid-table-scroll > .glass-table .column-__actions__ {
+.grid-table-scroll.grid-frozen-columns > .glass-table .column-__row_selector__,
+.grid-table-scroll.grid-frozen-columns > .glass-table .column-__actions__ {
   position: sticky;
   z-index: 2;
   width: 1%;
@@ -1734,38 +1735,38 @@ body.sidebar-collapsed #sidebar nav span {
   transition: box-shadow 150ms ease;
 }
 
-.grid-table-scroll > .glass-table .column-__row_selector__ {
+.grid-table-scroll.grid-frozen-columns > .glass-table .column-__row_selector__ {
   left: 0;
 }
 
-.grid-table-scroll > .glass-table .column-__actions__ {
+.grid-table-scroll.grid-frozen-columns > .glass-table .column-__actions__ {
   right: 0;
   text-align: right;
 }
 
-.grid-table-scroll > .glass-table thead .column-__row_selector__,
-.grid-table-scroll > .glass-table thead .column-__actions__ {
+.grid-table-scroll.grid-frozen-columns > .glass-table thead .column-__row_selector__,
+.grid-table-scroll.grid-frozen-columns > .glass-table thead .column-__actions__ {
   z-index: 5;
 }
 
-.grid-table-scroll > .glass-table tbody td.column-__row_selector__,
-.grid-table-scroll > .glass-table tbody td.column-__actions__ {
+.grid-table-scroll.grid-frozen-columns > .glass-table tbody td.column-__row_selector__,
+.grid-table-scroll.grid-frozen-columns > .glass-table tbody td.column-__actions__ {
   background: linear-gradient(var(--sa-row-bg), var(--sa-row-bg)), #fff;
 }
 
-.grid-table-scroll.sa-scroll-left > .glass-table .column-__row_selector__ {
+.grid-table-scroll.grid-frozen-columns.sa-scroll-left > .glass-table .column-__row_selector__ {
   box-shadow: 8px 0 10px -8px rgba(15, 23, 42, 0.22);
 }
 
-.grid-table-scroll.sa-scroll-right > .glass-table .column-__actions__ {
+.grid-table-scroll.grid-frozen-columns.sa-scroll-right > .glass-table .column-__actions__ {
   box-shadow: -8px 0 10px -8px rgba(15, 23, 42, 0.22);
 }
 
-.grid-table-scroll.sa-scroll-left > .glass-table thead .column-__row_selector__ {
+.grid-table-scroll.grid-frozen-columns.sa-scroll-left > .glass-table thead .column-__row_selector__ {
   box-shadow: inset 0 -1px 0 #e2e8f0, 8px 0 10px -8px rgba(15, 23, 42, 0.22);
 }
 
-.grid-table-scroll.sa-scroll-right > .glass-table thead .column-__actions__ {
+.grid-table-scroll.grid-frozen-columns.sa-scroll-right > .glass-table thead .column-__actions__ {
   box-shadow: inset 0 -1px 0 #e2e8f0, -8px 0 10px -8px rgba(15, 23, 42, 0.22);
 }
 
@@ -1797,8 +1798,8 @@ body.sidebar-collapsed #sidebar nav span {
 }
 
 /* An open row-actions dropdown must paint above the next rows' sticky cells. */
-.grid-table-scroll > .glass-table td.column-__actions__:focus-within,
-.grid-table-scroll > .glass-table td.column-__actions__:has(.grid-actions-menu:not(.hidden)) {
+.grid-table-scroll.grid-frozen-columns > .glass-table td.column-__actions__:focus-within,
+.grid-table-scroll.grid-frozen-columns > .glass-table td.column-__actions__:has(.grid-actions-menu:not(.hidden)) {
   z-index: 6;
 }
 
@@ -1815,7 +1816,7 @@ body.sidebar-collapsed #sidebar nav span {
   position: relative;
 }
 
-.grid-table-scroll > .glass-table tbody tr.selected > td:first-child {
+.grid-table-scroll.grid-frozen-columns > .glass-table tbody tr.selected > td:first-child {
   position: sticky;
 }
 

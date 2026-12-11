@@ -30,7 +30,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '2.0.3';
+    public const VERSION = '2.0.7';
 
     /**
      * @var Navbar

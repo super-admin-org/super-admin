@@ -1,6 +1,6 @@
 @include("admin::grid.table-header")
 
-        <div class="overflow-x-auto grid-table-scroll{{ $grid->hasFixedHeader() ? ' grid-fixed-header' : '' }}" autocomplete="off">
+        <div class="overflow-x-auto grid-table-scroll{{ $grid->hasFixedHeader() ? ' grid-fixed-header' : '' }}{{ $grid->hasFrozenColumns() ? ' grid-frozen-columns' : '' }}" autocomplete="off">
             <table class="glass-table select-table" id="{{ $grid->tableID }}">
 
                 <thead>

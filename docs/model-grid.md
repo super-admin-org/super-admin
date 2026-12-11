@@ -94,16 +94,41 @@ Long and wide grids stay easy to work with, in both templates:
 - **Checked rows.** A checked row gets a blue bar on its left edge and a tinted background: blue in Tailwind Light, the theme's selection colour in Bootstrap Classic. Click an empty part of a row to check or uncheck it. The header checkbox checks or unchecks every row on the page, and shows a dash when only some are checked.
 - **Batch actions.** With rows checked, the **n items selected** button opens the batch actions. **Batch edit** opens the edit form of the first checked row and moves on to the next one after each save. **Batch delete** asks for confirmation, then deletes them all. See [Batch Actions](model-grid-actions.md#batch-actions).
 
-To let the page scroll the whole table instead, call `$grid->disableFixedHeader()` (see [Layout Options](#layout-options)). The frozen columns and the row marking stay.
+### Turning the Frozen Parts Off
+
+The header row, the pagination bar and the checkbox and **Action** columns are frozen by default. Each one has its own switch:
+
+| Part | Turn it off with | What happens instead |
+|---|---|---|
+| Header row | `$grid->disableFixedHeader()` | The page scrolls the whole table, and the header row scrolls away with it. |
+| Pagination bar | `$grid->disableFixedFooter()` | The bar sits below the last row. |
+| Checkbox and **Action** columns | `$grid->disableFrozenColumns()` | Both columns scroll sideways with the other columns. |
+
+```php
+$grid->disableFixedHeader();     // the header row scrolls with the page
+$grid->disableFixedFooter();     // the pagination bar sits below the table
+$grid->disableFrozenColumns();   // the checkbox and Action columns scroll sideways
+```
+
+To turn a part off for every grid, call it from `Grid::init()` in `app/Admin/bootstrap.php`:
+
+```php
+use SuperAdmin\Admin\Grid;
+
+Grid::init(function (Grid $grid) {
+    $grid->disableFrozenColumns();
+});
+```
+
+Pass `false` to turn a part back on for one grid, for example `$grid->disableFrozenColumns(false)`. Checked rows and batch actions work whichever parts are frozen.
+
+> `disableFixedFooter()` and `disableFrozenColumns()` need version 2.0.7 or later. On 2.0.6, use `$grid->fixedFooter(false)` for the pagination bar; the columns cannot be unfrozen there.
 
 ## Layout Options
 
-The rows of a grid scroll inside a box that docks under the top bar, so the header row, the horizontal scrollbar and the pagination stay visible (see [Scrolling and Selecting Rows](#scrolling-and-selecting-rows)). To turn this off for every grid, add `Grid::init(fn ($grid) => $grid->disableFixedHeader());` to `app/Admin/bootstrap.php`.
+For the frozen header row, pagination bar and columns, see [Turning the Frozen Parts Off](#turning-the-frozen-parts-off).
 
 ```php
-// The header row stays visible while the rows scroll (default since 2.0.6)
-$grid->disableFixedHeader();   // let the page scroll the whole table instead
-
 // Fix first N and last N columns when scrolling horizontally
 $grid->fixColumns(3, -2);
 
