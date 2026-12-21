@@ -1,4 +1,4 @@
-<div class="grid-dropdown-actions relative inline-block">
+<div data-manual="row-actions" class="grid-dropdown-actions relative inline-block">
     <a href="#" class="inline-flex items-center justify-center w-7 h-7 rounded hover:bg-gray-100/60 text-gray-400 transition-colors" data-sa-toggle="dropdown" data-sa-target="#grid-actions-{{ uniqid() }}">
         <i class="icon-ellipsis-v text-sm"></i>
     </a>

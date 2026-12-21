@@ -978,6 +978,8 @@ class Grid
     {
         $this->handleExportRequest(true);
 
+        Admin::manual()->saw('grid');
+
         try {
             $this->build();
         } catch (\Exception $e) {

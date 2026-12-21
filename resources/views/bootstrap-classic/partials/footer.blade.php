@@ -14,5 +14,5 @@
 
     </div>
     <!-- Default to the left -->
-    <strong>Powered by <a href="https://github.com/wishbone-productions/super-admin" target="_blank">super-admin</a></strong>
+    <strong>Powered by <a href="https://super-admin.org/" target="_blank" rel="noopener">Super Admin</a></strong>
 </footer>

@@ -1,5 +1,5 @@
 <div class="flex items-center gap-1">
-    <a class="glass-btn-primary text-sm btn-filter {{ $btn_class }} {{ $expand ? '' : 'collapsed' }}"
+    <a data-manual="filter" class="glass-btn-primary text-sm btn-filter {{ $btn_class }} {{ $expand ? '' : 'collapsed' }}"
        title="{{ trans('admin.filter') }}"
        data-sa-toggle="collapse"
        data-sa-target="#{{ $filter_id }}">

@@ -3,7 +3,7 @@
     <div class="card-header">
 
         <div class="btn-group">
-            <a class="btn btn-primary btn-sm {{ $id }}-tree-tools" data-action="expand" title="{{ trans('admin.expand') }}" onclick="admin.tree.expand();">
+            <a class="btn btn-primary btn-sm {{ $id }}-tree-tools" data-action="expand" data-manual="tree-expand" title="{{ trans('admin.expand') }}" onclick="admin.tree.expand();">
                 <i class="icon-plus-square"></i>&nbsp;{{ trans('admin.expand') }}
             </a>
             <a class="btn btn-primary btn-sm {{ $id }}-tree-tools" data-action="collapse" title="{{ trans('admin.collapse') }}" onclick="admin.tree.collapse();">
@@ -13,7 +13,7 @@
 
         @if($useSave)
         <div class="btn-group">
-            <a class="btn btn-info btn-sm {{ $id }}-save" title="{{ trans('admin.save') }}" onclick="admin.tree.save();"><i class="icon-save"></i><span class="hidden-xs">&nbsp;{{ trans('admin.save') }}</span></a>
+            <a class="btn btn-info btn-sm {{ $id }}-save" data-manual="tree-save" title="{{ trans('admin.save') }}" onclick="admin.tree.save();"><i class="icon-save"></i><span class="hidden-xs">&nbsp;{{ trans('admin.save') }}</span></a>
         </div>
         @endif
 
@@ -36,7 +36,7 @@
     </div>
     <!-- /.box-header -->
     <div class="card-body table-responsive no-padding">
-        <div class="dd" id="{{ $id }}">
+        <div class="dd" id="{{ $id }}" data-manual="tree">
             <ol class="dd-list">
                 @each($branchView, $items, 'branch')
             </ol>

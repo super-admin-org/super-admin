@@ -1,4 +1,4 @@
-<div class="relative inline-block grid-column-selector" id="grid-column-selector" data-defaults='{{ implode(",",$defaults) }}'>
+<div class="relative inline-block grid-column-selector" id="grid-column-selector" data-manual="columns" data-defaults='{{ implode(",",$defaults) }}'>
     <button type="button" class="glass-btn-primary text-sm" data-sa-toggle="dropdown" data-sa-target="#column-selector-menu">
         <i class="icon-table"></i>
         <svg class="w-3 h-3 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>

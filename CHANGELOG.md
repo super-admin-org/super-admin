@@ -2,6 +2,24 @@
 
 Documentation: https://super-admin.org/laravel/
 
+## v2.1.0 - 2026-12-21
+
+### Added
+
+- A user manual on every page, in English and Bangla: what the page is for, the pages to set up first (roles need permissions; users and the menu need roles and permissions), numbered steps, and a link to the full manual with pictures on super-admin.org. "Show the steps on the page" puts each step's number on its part of the page. A "?" button in the top bar opens it.
+- Admin > Panel settings (`auth/panel`): show or hide the manuals, choose English, Bangla or both, and pick the pages that show none. The defaults come from `manual` in `config/admin.php` (`ADMIN_MANUAL`, `ADMIN_MANUAL_LANGUAGE`); `manual.panel => false` locks them. Existing installs add the menu item with `php artisan admin:manual --menu`.
+- Admin > Menu: a switch on each item shows or hides it. A hidden item, with everything inside it, leaves the sidebar and the menu search of every user, administrators too; every item is shown by default, and roles and permissions work as before. The switch saves at once. The page stays reachable by its address: use permissions to close it. The new column `admin_menu.is_visible` needs a migration, which `php artisan admin:upgrade` runs.
+- `$tree->branchActions(fn ($branch) => '...')` adds HTML before the edit and delete buttons of each branch of a tree.
+- `Admin::manual('posts', Manual::make('Posts')->intro(...)->needs(...)->step(...))` writes the manual of your own page; extensions use `Admin::manual()->addForExtension()`. Pages of a resource without a manual get a general one for their list, form, detail page or tree.
+- `php artisan admin:manual` shows the manual settings and changes them (`--show`, `--hide`, `--language=`, `--reset`, `--menu`).
+- `Admin::manual()->skip()` shows no manual on the current page, for pages opened inside a dialog or a file picker.
+- The general manual of a list explains dragging rows when the grid is sortable (grid-sortable extension).
+
+### Changed
+
+- Bootstrap Classic: a tree branch stays on one line; a long text is cut instead of pushing the buttons to a second line.
+- The footer and the login pages link to https://super-admin.org/ instead of GitHub.
+
 ## v2.0.8 - 2026-12-11
 
 ### Added

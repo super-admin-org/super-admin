@@ -144,6 +144,22 @@ When `menu_bind_permission` is enabled in `config/admin.php`, menu items are onl
 'menu_bind_permission' => true,
 ```
 
+## Hiding Menu Items
+
+By default the sidebar shows every item that the user's roles and permissions allow. In **Admin > Menu**, the switch on each item hides it, with everything inside it, for **every** user, administrators too: it leaves the sidebar and the menu search. The switch saves at once, and the item keeps its roles, permission and place. Available from 2.1.0.
+
+- **Hiding is not access control.** The page still opens by its address. To close it, use roles and permissions.
+- A group whose items are all hidden is hidden too.
+- If you hide **Menu** itself, or the group it is in, open `/admin/auth/menu` to show it again.
+
+In code, the state is the `is_visible` column of the menu model:
+
+```php
+use SuperAdmin\Admin\Auth\Database\Menu;
+
+Menu::where('uri', 'helpers/scaffold')->update(['is_visible' => false]);
+```
+
 ## Operation Log
 
 All admin actions are logged to the `admin_operation_log` table. Configure in `config/admin.php`:

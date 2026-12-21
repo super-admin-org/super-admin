@@ -36,4 +36,7 @@
         {!! $_content_ !!}
     @endif
 
+    {{-- User manual of the page --}}
+    @include('admin::partials.manual', ['manualTitle' => strip_tags((string) $header)])
+
 @endsection

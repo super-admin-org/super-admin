@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
 use SuperAdmin\Admin\Layout\Content;
+use SuperAdmin\Admin\Manual\ManualManager;
 use SuperAdmin\Admin\Template\TemplateManager;
 
 class AdminServiceProvider extends ServiceProvider
@@ -39,6 +40,7 @@ class AdminServiceProvider extends ServiceProvider
         Console\TemplateCommand::class,
         Console\LintViewsCommand::class,
         Console\TwoFactorCommand::class,
+        Console\ManualCommand::class,
         Console\UpgradeCommand::class,
     ];
 
@@ -229,6 +231,7 @@ class AdminServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(TwoFactor::class);
+        $this->app->singleton(ManualManager::class);
         $this->app->singleton(Upgrade::class);
 
         $this->loadAdminAuthConfig();

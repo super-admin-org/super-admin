@@ -27,7 +27,7 @@
                 <p class="text-muted mb-0">{{ $tf->text('intro') }}</p>
 
                 @if(count($recoveryCodes))
-                    <div class="alert alert-success mb-0">
+                    <div class="alert alert-success mb-0" data-manual="recovery-codes">
                         <h6 class="mb-1"><i class="icon-key"></i> {{ $tf->text('recovery_codes') }}</h6>
                         <p class="small mb-2">{{ $tf->text('recovery_codes_help') }}</p>
                         <div class="row g-1 font-monospace">
@@ -48,7 +48,7 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <form method="POST" action="{{ route('admin.two-factor.recovery-codes') }}" class="m-0">
+                            <form method="POST" action="{{ route('admin.two-factor.recovery-codes') }}" class="m-0" data-manual="recovery-codes">
                                 @csrf
                                 <label class="form-label small" for="regenerate-password">{{ $tf->text('current_password') }}</label>
                                 <input type="password" class="form-control mb-2" id="regenerate-password" name="password" autocomplete="current-password" required>
@@ -57,7 +57,7 @@
                         </div>
                         @if($mode !== 'required')
                             <div class="col-md-6">
-                                <form method="POST" action="{{ route('admin.two-factor.disable') }}" class="m-0">
+                                <form method="POST" action="{{ route('admin.two-factor.disable') }}" class="m-0" data-manual="turn-off">
                                     @csrf
                                     @method('DELETE')
                                     <label class="form-label small" for="disable-password">{{ $tf->text('current_password') }}</label>
@@ -70,14 +70,14 @@
                 @elseif($pending)
                     <div class="row g-3 align-items-start">
                         <div class="col-md-5 text-center">
-                            <div class="d-inline-block p-2 bg-white border rounded">{!! $qrCode !!}</div>
+                            <div class="d-inline-block p-2 bg-white border rounded" data-manual="qr">{!! $qrCode !!}</div>
                         </div>
                         <div class="col-md-7">
                             <p class="mb-1">{{ $tf->text('setup_scan') }}</p>
                             <p class="small text-muted mb-1">{{ $tf->text('setup_manual') }}</p>
                             <p><code class="user-select-all">{{ trim(chunk_split($secret, 4, ' ')) }}</code></p>
 
-                            <form method="POST" action="{{ route('admin.two-factor.confirm') }}" class="m-0">
+                            <form method="POST" action="{{ route('admin.two-factor.confirm') }}" class="m-0" data-manual="confirm">
                                 @csrf
                                 @method('PUT')
                                 <label for="code" class="form-label">{{ $tf->text('setup_confirm') }}</label>
@@ -98,7 +98,7 @@
                 @else
                     <form method="POST" action="{{ route('admin.two-factor.enable') }}" class="m-0">
                         @csrf
-                        <button type="submit" class="btn btn-primary" {{ $canStore && $mode !== 'off' ? '' : 'disabled' }}>
+                        <button type="submit" class="btn btn-primary" data-manual="turn-on" {{ $canStore && $mode !== 'off' ? '' : 'disabled' }}>
                             <i class="icon-qrcode"></i> {{ $tf->text('enable') }}
                         </button>
                     </form>
@@ -109,7 +109,7 @@
 
     @if($canManagePolicy)
         <div class="col-lg-5">
-            <div class="card h-100">
+            <div class="card h-100" data-manual="policy">
                 <div class="card-body d-flex flex-column gap-3">
                     <h5 class="card-title mb-0"><i class="icon-user-shield"></i> {{ $tf->text('policy') }}</h5>
                     <p class="text-muted small mb-0">{{ $tf->text('policy_help') }}</p>

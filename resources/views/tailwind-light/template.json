@@ -18,7 +18,8 @@
         "vendor/super-admin/choicesjs/styles/choices.min.css",
         "vendor/super-admin/sortablejs/nestable.css",
         "vendor/super-admin/dual-listbox/dual-listbox.css",
-        "vendor/super-admin/tailwind-light/dist/super-admin-icons.css"
+        "vendor/super-admin/tailwind-light/dist/super-admin-icons.css",
+        "vendor/super-admin/super-admin/css/super-admin-manual.css"
     ],
     "js": [
         "vendor/super-admin/nprogress/nprogress.js",
@@ -38,6 +39,7 @@
         "vendor/super-admin/super-admin/js/super-admin-toastr.js",
         "vendor/super-admin/super-admin/js/super-admin-resource.js",
         "vendor/super-admin/super-admin/js/super-admin-tree.js",
-        "vendor/super-admin/super-admin/js/super-admin-selectable.js"
+        "vendor/super-admin/super-admin/js/super-admin-selectable.js",
+        "vendor/super-admin/super-admin/js/super-admin-manual.js"
     ]
 }

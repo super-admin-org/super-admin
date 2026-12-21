@@ -27,7 +27,12 @@ class Menu extends Model
      *
      * @var array
      */
-    protected $fillable = ['parent_id', 'order', 'title', 'icon', 'uri', 'permission'];
+    protected $fillable = ['parent_id', 'order', 'title', 'icon', 'uri', 'permission', 'is_visible'];
+
+    /**
+     * @var array
+     */
+    protected $casts = ['is_visible' => 'boolean'];
 
     /**
      * Create a new Eloquent model instance.

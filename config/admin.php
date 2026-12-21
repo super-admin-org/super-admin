@@ -225,6 +225,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | User manual
+    |--------------------------------------------------------------------------
+    |
+    | Each page shows a short manual under its content: what the page is for,
+    | what to set up first, numbered steps that can be marked on the page,
+    | and a link to the full manual with pictures on super-admin.org.
+    |
+    | enable:   show the manuals ('ADMIN_MANUAL', true or false)
+    | language: 'english', 'bangla' or 'both' ('ADMIN_MANUAL_LANGUAGE')
+    | hidden:   pages that show no manual, such as ['auth/login', 'auth/logs']
+    | panel:    allow administrators to change these on Admin > Panel settings.
+    |           Set to false to always use the values above.
+    |
+    | Write a manual for your own page in app/Admin/bootstrap.php:
+    |   Admin::manual('posts', Manual::make('Posts')->intro('...')->step('.grid-create-btn', '...'));
+    |
+    */
+    'manual' => [
+        'enable' => env('ADMIN_MANUAL', true),
+        'language' => env('ADMIN_MANUAL_LANGUAGE', 'english'),
+        'hidden' => [],
+        'panel' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | super-admin upload setting
     |--------------------------------------------------------------------------
     |

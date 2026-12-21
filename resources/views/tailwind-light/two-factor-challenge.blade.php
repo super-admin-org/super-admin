@@ -12,6 +12,7 @@
 
     <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin.css') }}">
     <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin-icons.css') }}">
+    <link rel="stylesheet" href="{{ Admin::asset('super-admin/css/super-admin-manual.css') }}">
 </head>
 
 <body class="h-full antialiased"
@@ -58,13 +59,13 @@
                             class="w-full px-4 py-3 bg-white/15 border border-white/20 rounded-xl text-white text-center text-2xl font-mono tracking-[0.5em] placeholder-white/30 focus:outline-none focus:ring-2 focus:ring-white/40 focus:bg-white/20 transition-all">
                     </div>
 
-                    <button type="submit" class="w-full py-2.5 bg-white/25 hover:bg-white/35 border border-white/30 text-white font-semibold rounded-xl shadow-glass transition-all duration-300 hover:shadow-glass-lg hover:scale-[1.02] active:scale-[0.98]">
+                    <button type="submit" data-manual="verify" class="w-full py-2.5 bg-white/25 hover:bg-white/35 border border-white/30 text-white font-semibold rounded-xl shadow-glass transition-all duration-300 hover:shadow-glass-lg hover:scale-[1.02] active:scale-[0.98]">
                         {{ Admin::twoFactor()->text('verify') }}
                     </button>
                 </form>
 
                 <details class="mt-6 group" @if($errors->has('recovery_code')) open @endif>
-                    <summary class="cursor-pointer text-sm text-white/80 hover:text-white">{{ Admin::twoFactor()->text('use_recovery_code') }}</summary>
+                    <summary class="cursor-pointer text-sm text-white/80 hover:text-white" data-manual="recovery">{{ Admin::twoFactor()->text('use_recovery_code') }}</summary>
 
                     <form action="{{ admin_url('auth/two-factor/challenge') }}" method="post" class="space-y-3 mt-3">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
@@ -91,9 +92,12 @@
             </div>
 
             <p class="text-center text-white/40 text-xs mt-6">
-                Powered by <a href="https://github.com/super-admin-org/super-admin" target="_blank" class="text-white/60 hover:text-white transition-colors">Super Admin</a>
+                Powered by <a href="https://super-admin.org/" target="_blank" rel="noopener" class="text-white/60 hover:text-white transition-colors">Super Admin</a>
             </p>
+
+            @include('admin::partials.manual', ['manualDark' => true])
         </div>
     </div>
+    <script src="{{ Admin::asset('super-admin/js/super-admin-manual.js') }}"></script>
 </body>
 </html>

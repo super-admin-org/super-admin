@@ -64,6 +64,26 @@ php artisan admin:reset-password
 php artisan admin:generate-menu
 ```
 
+## User Manuals
+
+```bash
+# Show the current manual settings
+php artisan admin:manual
+
+# Show or hide the manuals on every page
+php artisan admin:manual --show
+php artisan admin:manual --hide
+
+# Language: english, bangla or both
+php artisan admin:manual --language=both
+
+# Go back to the values in config/admin.php
+php artisan admin:manual --reset
+
+# Add Admin > Panel settings to the menu of an existing installation
+php artisan admin:manual --menu
+```
+
 ## Permission Management
 
 ```bash

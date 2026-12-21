@@ -11,6 +11,8 @@
     @endif
 
     <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin.css') }}">
+    <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin-icons.css') }}">
+    <link rel="stylesheet" href="{{ Admin::asset('super-admin/css/super-admin-manual.css') }}">
 </head>
 
 <body class="h-full antialiased"
@@ -97,7 +99,7 @@
                     @endif
 
                     {{-- Submit --}}
-                    <button type="submit" class="w-full py-2.5 bg-white/25 hover:bg-white/35 border border-white/30 text-white font-semibold rounded-xl shadow-glass transition-all duration-300 hover:shadow-glass-lg hover:scale-[1.02] active:scale-[0.98]">
+                    <button type="submit" data-manual="login" class="w-full py-2.5 bg-white/25 hover:bg-white/35 border border-white/30 text-white font-semibold rounded-xl shadow-glass transition-all duration-300 hover:shadow-glass-lg hover:scale-[1.02] active:scale-[0.98]">
                         {{ __('admin.login') }}
                     </button>
                 </form>
@@ -107,10 +109,13 @@
 
             {{-- Footer --}}
             <p class="text-center text-white/40 text-xs mt-6">
-                Powered by <a href="https://github.com/super-admin-org/super-admin" target="_blank" class="text-white/60 hover:text-white transition-colors">Super Admin</a>
+                Powered by <a href="https://super-admin.org/" target="_blank" rel="noopener" class="text-white/60 hover:text-white transition-colors">Super Admin</a>
             </p>
+
+            @include('admin::partials.manual', ['manualDark' => true])
         </div>
     </div>
 
+    <script src="{{ Admin::asset('super-admin/js/super-admin-manual.js') }}"></script>
 </body>
 </html>

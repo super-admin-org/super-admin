@@ -119,6 +119,7 @@ The system requires **9 tables**. All table names are configurable via a config 
 | `icon`       | VARCHAR(50)  | not null       | Icon CSS class (e.g., "icon-users")                |
 | `uri`        | VARCHAR(255) | nullable       | Route URI (null/empty = parent folder, no link)    |
 | `permission` | VARCHAR(255) | nullable       | Direct permission slug binding (optional)          |
+| `is_visible` | BOOLEAN      | default true   | Off hides the item for every user (from 2.1.0)     |
 | `created_at` | TIMESTAMP    |                |                                                    |
 | `updated_at` | TIMESTAMP    |                |                                                    |
 
@@ -405,6 +406,7 @@ The sidebar menu is rendered from a tree structure. Each menu item undergoes **t
 1. Load all menu items from admin_menu table, ordered by (parent_id, order)
 2. If config('check_menu_roles') is true, eager-load roles relationship
 3. Build nested tree array from flat rows using parent_id
+   and leave out hidden items (is_visible = false) with their children
 4. Render tree recursively; for each item, apply visibility filter
 ```
 

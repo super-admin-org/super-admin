@@ -10,7 +10,7 @@
     <!-- form start -->
     {!! $form->open() !!}
 
-    <div class="card-body p-0">
+    <div class="card-body p-0" data-manual="fields">
 
         @if(!$tabObj->isEmpty())
             @include('admin::form.tab', compact('tabObj'))

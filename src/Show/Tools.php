@@ -185,7 +185,7 @@ class Tools implements Renderable
 
         return <<<HTML
 <div class="btn-group pull-right">
-    <a href="{$this->getListPath()}" class="btn btn-sm btn-light " title="{$list}">
+    <a href="{$this->getListPath()}" data-manual="list" class="btn btn-sm btn-light " title="{$list}">
         <i class="icon-list"></i><span class="hidden-xs"> {$list}</span>
     </a>
 </div>
@@ -203,7 +203,7 @@ HTML;
 
         return <<<HTML
 <div class="btn-group pull-right me-2">
-    <a href="{$this->getEditPath()}" class="btn btn-sm btn-primary" title="{$edit}">
+    <a href="{$this->getEditPath()}" data-manual="edit" class="btn btn-sm btn-primary" title="{$edit}">
         <i class="icon-edit"></i><span class="hidden-xs"> {$edit}</span>
     </a>
 </div>
@@ -223,7 +223,7 @@ HTML;
 
         return <<<HTML
 <div class="btn-group pull-right me-2">
-    <a onclick="admin.resource.delete(event,this)" data-url="{$this->getDeletePath()}" data-list_url="{$this->getListPath()}"  class="btn btn-sm btn-danger delete" title="{$trans['delete']}">
+    <a onclick="admin.resource.delete(event,this)" data-url="{$this->getDeletePath()}" data-list_url="{$this->getListPath()}" data-manual="delete" class="btn btn-sm btn-danger delete" title="{$trans['delete']}">
         <i class="icon-trash"></i><span class="hidden-xs">  {$trans['delete']}</span>
     </a>
 </div>

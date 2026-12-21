@@ -39,6 +39,30 @@ admin.tree = {
 
     },
 
+    // Show or hide a menu item: saved at once, then the sidebar is drawn again.
+    visibility : function(id, input){
+
+        let visible = input.checked;
+        input.disabled = true;
+
+        axios.post(this.url + "/" + id + "/visibility", {_method:'put', _token:LA.token, visible:visible}, {headers:{Accept:'application/json', 'X-Requested-With':'XMLHttpRequest'}})
+            .then(response =>{
+                if (!response.data || response.data.status !== true){
+                    throw {response:response};
+                }
+                admin.toastr.success(response.data.message);
+                admin.menu.refresh();
+            })
+            .catch(error =>{
+                input.checked = !visible;
+                let data = error.response ? error.response.data : null;
+                admin.toastr.error(data && data.message ? data.message : String(error.message || 'Error'));
+            })
+            .then(() =>{
+                input.disabled = false;
+            });
+    },
+
     save : function(){
         let order = this.toArrayNested();
         admin.ajax.loadPost(this.url,{_order:JSON.stringify(order)});

@@ -1,4 +1,4 @@
-<div class="__actions__div flex items-center gap-1 @if(!empty($showLabels))with-labels @endif">
+<div data-manual="row-actions" class="__actions__div flex items-center gap-1 @if(!empty($showLabels))with-labels @endif">
     @foreach($default as $action)
         {!! $action->render() !!}
     @endforeach

@@ -15,7 +15,7 @@
 
         @if(in_array('submit', $buttons))
 
-        <div class="btn-group">
+        <div class="btn-group" data-manual="after-save">
         @foreach($submit_redirects as $value => $redirect)
             @if(in_array($redirect, $checkboxes))
             <div class="form-check form-check-inline">
@@ -27,7 +27,7 @@
         </div>
 
         <div class="btn-group">
-            <button type="submit" class="btn btn-primary">{{ trans('admin.submit') }}</button>
+            <button type="submit" class="btn btn-primary" data-manual="save">{{ trans('admin.submit') }}</button>
         </div>
 
         @endif

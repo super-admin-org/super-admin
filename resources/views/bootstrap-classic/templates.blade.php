@@ -1,6 +1,6 @@
 @include('admin::partials.template-notices')
 
-<div class="row g-4">
+<div class="row g-4" data-manual="templates">
     @foreach($templates as $template)
         <div class="col-sm-6 col-xl-4">
             <div class="card h-100 {{ $template['isActive'] ? 'border-primary border-2' : '' }}">
@@ -64,7 +64,7 @@
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="template" value="{{ $template['name'] }}">
-                                <button type="submit" class="btn btn-primary w-100" {{ $switcherEnabled && $canStore ? '' : 'disabled' }}>
+                                <button type="submit" class="btn btn-primary w-100" data-manual="activate" {{ $switcherEnabled && $canStore ? '' : 'disabled' }}>
                                     <i class="icon-paint-brush"></i> {{ Admin::template()->text('activate') }}
                                 </button>
                             </form>

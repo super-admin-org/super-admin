@@ -21,8 +21,14 @@
 
             {!! Admin::getNavbar()->render() !!}
 
+            <li class="nav-item d-flex align-items-center">
+                <button type="button" class="btn btn-link link-secondary sa-manual-open px-2" data-manual-open data-manual="manual-open" title="{{ Admin::manual()->openLabel() }}" aria-label="{{ Admin::manual()->openLabel() }}" hidden>
+                    <i class="icon-question-circle"></i>
+                </button>
+            </li>
+
             <li class="nav-item">
-                <div class="dropdown user-menu d-flex align-items-center px-3" href="#" role="button" id="user-menu-link" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="dropdown user-menu d-flex align-items-center px-3" data-manual="user-menu" href="#" role="button" id="user-menu-link" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="bg-light inline rounded-circle user-image">
                         <img src="{{ Admin::user()->avatar }}" alt="User Image">
                     </span>

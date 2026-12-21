@@ -11,6 +11,7 @@
 		@endif
 
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/styles.css")}}">
+		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-manual.css")}}">
 		<script src="{{ Admin::asset("bootstrap5/bootstrap.bundle.min.js")}}"></script>
 
 	</head>
@@ -60,13 +61,17 @@
 						@endif
 
 						<div class="clearfix">
-							<button type="submit" class="btn float-end btn-secondary">{{ __('admin.login') }}</button>
+							<button type="submit" data-manual="login" class="btn float-end btn-secondary">{{ __('admin.login') }}</button>
 						</div>
 
 					</form>
 					@endif
 				</div>
+				<p class="text-center text-muted small mt-3">Powered by <a href="https://super-admin.org/" target="_blank" rel="noopener">Super Admin</a></p>
+
+				@include('admin::partials.manual')
 			</div>
 		</div>
+		<script src="{{ Admin::asset('super-admin/js/super-admin-manual.js') }}"></script>
 	</body>
 </html>

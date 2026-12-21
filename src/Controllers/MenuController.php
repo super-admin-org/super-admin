@@ -2,7 +2,10 @@
 
 namespace SuperAdmin\Admin\Controllers;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use SuperAdmin\Admin\Form;
 use SuperAdmin\Admin\Layout\Column;
@@ -32,6 +35,7 @@ class MenuController extends Controller
                 $row->column(6, function (Column $column) {
                     $form = new \SuperAdmin\Admin\Widgets\Form;
                     $form->action(admin_url('auth/menu'));
+                    $form->attribute('data-manual', 'menu-form');
 
                     $menuModel = config('admin.database.menu_model');
                     $permissionModel = config('admin.database.permissions_model');
@@ -90,7 +94,75 @@ class MenuController extends Controller
             return $payload;
         });
 
+        if ($this->canHideItems()) {
+            $tree->branchActions(function ($branch) {
+                return view('admin::tree.visibility', [
+                    'id' => $branch['id'],
+                    'visible' => (bool) ($branch['is_visible'] ?? true),
+                ])->render();
+            });
+        }
+
         return $tree;
+    }
+
+    /**
+     * Show or hide a menu item for every user. Pages stay reachable by their
+     * address: roles and permissions decide who may open them.
+     *
+     * @param  int|string  $id
+     */
+    public function visibility(Request $request, $id): JsonResponse
+    {
+        if (! $this->canHideItems()) {
+            return response()->json(['status' => false, 'message' => admin_text('menu_visibility.not_migrated')], 409);
+        }
+
+        $visible = $request->validate(['visible' => ['required', 'boolean']])['visible'];
+
+        $item = config('admin.database.menu_model')::query()->findOrFail($id);
+        $item->setAttribute('is_visible', (bool) $visible);
+        $item->save();
+
+        $message = $item->is_visible ? 'shown' : ($this->leadsToThisPage($item) ? 'hidden_self' : 'hidden');
+
+        return response()->json([
+            'status' => true,
+            'visible' => (bool) $item->is_visible,
+            'message' => admin_text('menu_visibility.'.$message, [
+                'title' => admin_trans($item->title),
+                'url' => admin_url('auth/menu'),
+            ]),
+        ]);
+    }
+
+    /**
+     * Whether the menu table has the column of the switch: its migration may not have run yet.
+     */
+    protected function canHideItems(): bool
+    {
+        $menuModel = config('admin.database.menu_model');
+        $menu = new $menuModel;
+
+        return $menu->getConnection()->getSchemaBuilder()->hasColumn($menu->getTable(), 'is_visible');
+    }
+
+    /**
+     * Whether hiding the item takes the link to Admin > Menu out of the sidebar.
+     */
+    protected function leadsToThisPage(Model $item): bool
+    {
+        $page = $item->newQuery()->where('uri', 'auth/menu')->first();
+
+        for ($depth = 0; $page && $depth < 20; $depth++) {
+            if ($page->is($item)) {
+                return true;
+            }
+
+            $page = $page->newQuery()->find($page->{$page->getParentColumn()});
+        }
+
+        return false;
     }
 
     /**

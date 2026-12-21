@@ -1,4 +1,4 @@
-<aside id="sidebar" class="menu-width sidebar bg-semi-dark">
+<aside id="sidebar" data-manual="sidebar" class="menu-width sidebar bg-semi-dark">
 
     @if(config('admin.enable_user_panel'))
     <div class="user-panel">

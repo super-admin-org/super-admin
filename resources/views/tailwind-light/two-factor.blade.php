@@ -37,7 +37,7 @@
         <p class="text-sm text-gray-600">{{ $tf->text('intro') }}</p>
 
         @if(count($recoveryCodes))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4" data-manual="recovery-codes">
                 <h4 class="flex items-center gap-2 text-sm font-semibold text-emerald-800"><i class="icon-key"></i> {{ $tf->text('recovery_codes') }}</h4>
                 <p class="text-xs text-emerald-700 mt-1 mb-3">{{ $tf->text('recovery_codes_help') }}</p>
                 <div class="grid grid-cols-2 gap-1.5 font-mono text-sm">
@@ -60,14 +60,14 @@
             @endif
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <form method="POST" action="{{ route('admin.two-factor.recovery-codes') }}" class="flex flex-col gap-2">
+                <form method="POST" action="{{ route('admin.two-factor.recovery-codes') }}" class="flex flex-col gap-2" data-manual="recovery-codes">
                     @csrf
                     <label class="text-xs font-medium text-gray-600" for="regenerate-password">{{ $tf->text('current_password') }}</label>
                     <input type="password" class="glass-input" id="regenerate-password" name="password" autocomplete="current-password" required>
                     <button type="submit" class="glass-btn-secondary justify-center"><i class="icon-redo"></i> {{ $tf->text('regenerate') }}</button>
                 </form>
                 @if($mode !== 'required')
-                    <form method="POST" action="{{ route('admin.two-factor.disable') }}" class="flex flex-col gap-2">
+                    <form method="POST" action="{{ route('admin.two-factor.disable') }}" class="flex flex-col gap-2" data-manual="turn-off">
                         @csrf
                         @method('DELETE')
                         <label class="text-xs font-medium text-gray-600" for="disable-password">{{ $tf->text('current_password') }}</label>
@@ -79,14 +79,14 @@
         @elseif($pending)
             <div class="grid gap-5 sm:grid-cols-5 items-start">
                 <div class="sm:col-span-2 flex justify-center">
-                    <div class="p-2 bg-white rounded-xl border border-gray-200 shadow-sm">{!! $qrCode !!}</div>
+                    <div class="p-2 bg-white rounded-xl border border-gray-200 shadow-sm" data-manual="qr">{!! $qrCode !!}</div>
                 </div>
                 <div class="sm:col-span-3 flex flex-col gap-2">
                     <p class="text-sm font-medium text-gray-800">{{ $tf->text('setup_scan') }}</p>
                     <p class="text-xs text-gray-500">{{ $tf->text('setup_manual') }}</p>
                     <code class="select-all font-mono text-sm rounded-lg bg-gray-100/80 border border-gray-200 px-3 py-2 text-gray-800 break-all">{{ trim(chunk_split($secret, 4, ' ')) }}</code>
 
-                    <form method="POST" action="{{ route('admin.two-factor.confirm') }}" class="flex flex-col gap-2 mt-2">
+                    <form method="POST" action="{{ route('admin.two-factor.confirm') }}" class="flex flex-col gap-2 mt-2" data-manual="confirm">
                         @csrf
                         @method('PUT')
                         <label for="code" class="text-sm font-medium text-gray-800">{{ $tf->text('setup_confirm') }}</label>
@@ -112,7 +112,7 @@
         @else
             <form method="POST" action="{{ route('admin.two-factor.enable') }}">
                 @csrf
-                <button type="submit" class="glass-btn-primary" {{ $canStore && $mode !== 'off' ? '' : 'disabled' }}>
+                <button type="submit" class="glass-btn-primary" data-manual="turn-on" {{ $canStore && $mode !== 'off' ? '' : 'disabled' }}>
                     <i class="icon-qrcode"></i> {{ $tf->text('enable') }}
                 </button>
             </form>
@@ -120,7 +120,7 @@
     </div>
 
     @if($canManagePolicy)
-        <div class="glass-card p-5 flex flex-col gap-4 lg:col-span-5">
+        <div class="glass-card p-5 flex flex-col gap-4 lg:col-span-5" data-manual="policy">
             <h3 class="flex items-center gap-2 text-base font-semibold text-gray-800">
                 <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center"><i class="icon-user-shield"></i></span>
                 {{ $tf->text('policy') }}

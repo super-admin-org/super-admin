@@ -91,6 +91,14 @@ $tree->branch(function ($branch) {
 });
 ```
 
+To add your own buttons before the edit and delete buttons of each branch, return their HTML (from 2.1.0):
+
+```php
+$tree->branchActions(function ($branch) {
+    return "<a href='".admin_url("categories/{$branch['id']}/products")."'>Products</a>";
+});
+```
+
 ## Query Callback
 
 ```php

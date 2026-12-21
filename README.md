@@ -55,9 +55,10 @@
 - **Operation Log** - Audit trail for all admin actions
 - **Menu Management** - Sidebar menu with drag-and-drop ordering
 - **Templates** - Tailwind Light (default) and Bootstrap Classic, switchable from Admin > Templates
+- **User Manual** - Help on every page in English and Bangla, with steps marked on the page; set on Admin > Panel settings
 - **Widgets** - Box, Tab, Table, InfoBox, Collapse, Alert, Carousel, and more
 - **Extension System** - 12 official extensions that follow the active template
-- **23 Artisan Commands** - Scaffolding, user management, code generation, and `admin:upgrade` to finish updates
+- **24 Artisan Commands** - Scaffolding, user management, code generation, and `admin:upgrade` to finish updates
 
 ## Installation
 
@@ -167,7 +168,7 @@ It publishes the new assets, runs new migrations and clears compiled views. See 
 |------|-------------|
 | **[Permissions](docs/permissions.md)** | RBAC system: users, roles, permissions, route binding, middleware, operation log |
 | **[Widgets](docs/widgets.md)** | Box, InfoBox, Tab, Table, Collapse, Alert, Callout, Carousel, Form widget, page layout |
-| **[Console Commands](docs/commands.md)** | 23 Artisan commands: install, upgrade, generate controller/form/action, create user, reset password, two-factor, templates, export seed |
+| **[Console Commands](docs/commands.md)** | 24 Artisan commands: install, upgrade, generate controller/form/action, create user, reset password, two-factor, templates, user manual, export seed |
 | **[CSS/JavaScript](docs/frontend.md)** | Custom assets, inline scripts, theming, built-in libraries |
 | **[Extensions](docs/extensions.md)** | Build and install extensions, official plugin list |
 

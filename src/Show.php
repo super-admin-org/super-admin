@@ -494,6 +494,8 @@ class Show implements Renderable
      */
     public function render()
     {
+        Admin::manual()->saw('show');
+
         if (is_callable($this->builder)) {
             call_user_func($this->builder, $this);
         }

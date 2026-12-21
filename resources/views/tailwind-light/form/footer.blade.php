@@ -13,6 +13,7 @@
         @if(in_array('submit', $buttons))
 
         <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-3" data-manual="after-save">
         @foreach($submit_redirects as $value => $redirect)
             @if(in_array($redirect, $checkboxes))
             <label class="inline-flex items-center gap-2 cursor-pointer">
@@ -21,8 +22,9 @@
             </label>
             @endif
         @endforeach
+        </span>
 
-            <button type="submit" class="glass-btn-primary">{{ trans('admin.submit') }}</button>
+            <button type="submit" class="glass-btn-primary" data-manual="save">{{ trans('admin.submit') }}</button>
         </div>
 
         @endif

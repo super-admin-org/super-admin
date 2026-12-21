@@ -23,9 +23,14 @@
 
             {!! Admin::getNavbar()->render() !!}
 
+            {{-- Opens the user manual of the page --}}
+            <button type="button" class="sa-manual-open p-2 rounded-lg text-gray-500 hover:bg-white/50 hover:text-gray-700 transition-colors" data-manual-open data-manual="manual-open" title="{{ Admin::manual()->openLabel() }}" aria-label="{{ Admin::manual()->openLabel() }}" hidden>
+                <i class="icon-question-circle text-lg"></i>
+            </button>
+
             {{-- User dropdown --}}
             <div class="relative">
-                <button data-sa-toggle="dropdown" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/50 transition-colors cursor-pointer">
+                <button data-sa-toggle="dropdown" data-manual="user-menu" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/50 transition-colors cursor-pointer">
                     <span class="w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center ring-2 ring-white/50">
                         <img src="{{ Admin::user()->avatar }}" alt="Avatar" class="w-full h-full object-cover" onerror="this.style.display='none'">
                     </span>

@@ -51,6 +51,11 @@ class Tree implements Renderable
     protected $branchCallback = null;
 
     /**
+     * @var Closure|null
+     */
+    protected $branchActionsCallback = null;
+
+    /**
      * @var bool
      */
     public $useCreate = true;
@@ -130,6 +135,19 @@ class Tree implements Renderable
     public function branch(Closure $branchCallback)
     {
         $this->branchCallback = $branchCallback;
+
+        return $this;
+    }
+
+    /**
+     * Add HTML before the edit and delete buttons of each branch.
+     *
+     * @param  Closure(array): string  $callback
+     * @return $this
+     */
+    public function branchActions(Closure $callback)
+    {
+        $this->branchActionsCallback = $callback;
 
         return $this;
     }
@@ -279,6 +297,8 @@ SCRIPT;
      */
     public function render()
     {
+        Admin::manual()->saw('tree');
+
         Admin::script($this->script());
 
         view()->share([
@@ -286,6 +306,7 @@ SCRIPT;
             'keyName' => $this->model->getKeyName(),
             'branchView' => $this->view['branch'],
             'branchCallback' => $this->branchCallback,
+            'branchActionsCallback' => $this->branchActionsCallback,
         ]);
 
         return view($this->view['tree'], $this->variables())->render();

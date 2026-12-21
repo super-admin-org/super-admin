@@ -14,6 +14,8 @@ use SuperAdmin\Admin\Auth\Database\Menu;
 use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
 use SuperAdmin\Admin\Controllers\AuthController;
 use SuperAdmin\Admin\Layout\Content;
+use SuperAdmin\Admin\Manual\Manual;
+use SuperAdmin\Admin\Manual\ManualManager;
 use SuperAdmin\Admin\Template\TemplateManager;
 use SuperAdmin\Admin\Traits\HasAssets;
 use SuperAdmin\Admin\Widgets\Navbar;
@@ -30,7 +32,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '2.0.8';
+    public const VERSION = '2.1.0';
 
     /**
      * @var Navbar
@@ -144,7 +146,7 @@ class Admin
     }
 
     /**
-     * Left sider-bar menu.
+     * Left sider-bar menu, without the items hidden on Admin > Menu.
      *
      * @return array
      */
@@ -159,7 +161,34 @@ class Admin
         /** @var Menu $menuModel */
         $menuModel = new $menuClass;
 
-        return $this->menu = $menuModel->toTree();
+        return $this->menu = $this->withoutHiddenItems($menuModel->toTree());
+    }
+
+    /**
+     * Leave out the hidden items with everything inside them, and the groups
+     * that have no visible item left.
+     */
+    protected function withoutHiddenItems(array $items): array
+    {
+        $visible = [];
+
+        foreach ($items as $item) {
+            if (! ($item['is_visible'] ?? true)) {
+                continue;
+            }
+
+            if (! empty($item['children'])) {
+                $item['children'] = $this->withoutHiddenItems($item['children']);
+
+                if ($item['children'] === []) {
+                    continue;
+                }
+            }
+
+            $visible[] = $item;
+        }
+
+        return $visible;
     }
 
     /**
@@ -310,6 +339,7 @@ class Admin
                 $router->resource('auth/roles', 'RoleController')->names('admin.auth.roles');
                 $router->resource('auth/permissions', 'PermissionController')->names('admin.auth.permissions');
                 $router->resource('auth/menu', 'MenuController', ['except' => ['create']])->names('admin.auth.menu');
+                $router->put('auth/menu/{menu}/visibility', 'MenuController@visibility')->name('admin.auth.menu.visibility');
                 $router->resource('auth/logs', 'LogController', ['only' => ['index', 'destroy']])->names('admin.auth.logs');
                 $router->get('auth/templates', 'TemplateController@index')->name('admin.auth.templates.index');
                 $router->put('auth/templates', 'TemplateController@update')->name('admin.auth.templates.update');
@@ -321,6 +351,9 @@ class Admin
                 $router->post('auth/two-factor/recovery-codes', 'TwoFactorController@recoveryCodes')->name('admin.two-factor.recovery-codes');
                 $router->put('auth/two-factor/policy', 'TwoFactorController@updatePolicy')->name('admin.two-factor.policy');
                 $router->delete('auth/two-factor/policy', 'TwoFactorController@destroyPolicy')->name('admin.two-factor.policy.reset');
+                $router->get('auth/panel', 'PanelController@index')->name('admin.auth.panel.index');
+                $router->put('auth/panel', 'PanelController@update')->name('admin.auth.panel.update');
+                $router->delete('auth/panel', 'PanelController@destroy')->name('admin.auth.panel.destroy');
 
                 $router->post('_handle_form_', 'HandleController@handleForm')->name('admin.handle-form');
                 $router->post('_handle_action_', 'HandleController@handleAction')->name('admin.handle-action');
@@ -435,6 +468,21 @@ class Admin
     public static function twoFactor(): TwoFactor
     {
         return app(TwoFactor::class);
+    }
+
+    /**
+     * The user manuals of the pages. With a page and a manual, write the
+     * manual of that page, such as Admin::manual('posts', Manual::make('Posts')->...).
+     */
+    public static function manual(?string $page = null, ?Manual $manual = null): ManualManager
+    {
+        $manuals = app(ManualManager::class);
+
+        if ($page !== null && $manual !== null) {
+            $manuals->add($page, $manual);
+        }
+
+        return $manuals;
     }
 
     public static function asset($asset)

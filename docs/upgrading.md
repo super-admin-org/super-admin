@@ -51,6 +51,7 @@ Updating never changes your menu. The default menu items are created only once, 
 | Page | Where it appears | Command |
 |------|------------------|---------|
 | **Templates** | Sidebar, under **Admin** | `php artisan admin:template --menu` |
+| **Panel settings** | Sidebar, under **Admin** | `php artisan admin:manual --menu` |
 | **Two-factor** | User menu (top right), not the sidebar | None needed |
 | Extension pages | Sidebar | `php artisan admin:import <extension>` |
 
@@ -61,6 +62,14 @@ php artisan admin:template --menu
 ```
 
 It adds the **Templates** item (URI `auth/templates`, icon `icon-palette`) under the same parent as the **Menu** item, normally **Admin**. It also adds `/auth/templates` to the HTTP path of the **Auth management** permission. Run again, it only prints `Menu item "Templates" already exists.` It finds the item by its URI, so renaming or moving it does not cause a duplicate. Available from 2.0.0.
+
+### Panel settings
+
+```bash
+php artisan admin:manual --menu
+```
+
+It adds the **Panel settings** item (URI `auth/panel`, icon `icon-sliders-h`) under the same parent as the **Menu** item, and `/auth/panel` to the HTTP path of the **Auth management** permission. On this page you choose the language of the user manuals and hide them everywhere or on single pages. Available from 2.1.0.
 
 ### Extensions
 
@@ -79,28 +88,40 @@ Two-factor needs no menu item. Each user opens it from the user menu at the top 
 ### Safe on every deployment
 
 ```bash
-php artisan admin:upgrade --force && php artisan admin:template --menu
+php artisan admin:upgrade --force && php artisan admin:template --menu && php artisan admin:manual --menu
 ```
 
-`--force` runs the migrations in production without asking, so back up the database first. To run both after every `composer update`, put them in the `post-update-cmd` scripts of your application's `composer.json`:
+`--force` runs the migrations in production without asking, so back up the database first. To run all of them after every `composer update`, put them in the `post-update-cmd` scripts of your application's `composer.json`:
 
 ```json
 "scripts": {
     "post-update-cmd": [
         "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
         "@php artisan admin:upgrade --no-interaction",
-        "@php artisan admin:template --menu"
+        "@php artisan admin:template --menu",
+        "@php artisan admin:manual --menu"
     ]
 }
 ```
 
-Reload the admin page afterwards to see the new sidebar item.
+Reload the admin page afterwards to see the new sidebar items.
 
 ### Without a terminal
 
 1. Check that **Admin > Menu** has no **Templates** item yet. Adding it by hand does not check for duplicates.
 2. In **Admin > Menu**, add an item: Parent **Admin**, Title **Templates**, Icon `icon-palette`, URI `auth/templates`.
 3. In **Admin > Permission**, edit **Auth management** and add `/auth/templates` on a new line of the HTTP path.
+
+For **Panel settings**, do the same with Title **Panel settings**, Icon `icon-sliders-h`, URI `auth/panel` and the path `/auth/panel`.
+
+## Upgrading to 2.1
+
+2.1 has no breaking changes. It has one migration, the `is_visible` column of the `admin_menu` table; `php artisan admin:upgrade` runs it. Until then the menu works as before, without the show/hide switches. Two things look different after the update:
+
+- **Every page has a user manual at the bottom.** It is in English until you choose Bangla or both. To show none, run `php artisan admin:manual --hide`, switch it off in **Admin > Panel settings**, or add `'manual' => ['enable' => false]` to `config/admin.php`. (`ADMIN_MANUAL` in `.env` works only after you copy the `manual` section from the package's `config/admin.php`.)
+- **The footer and the login page link to super-admin.org** instead of GitHub.
+
+Update the extensions too: their pages have manuals of their own from the releases of 2026-12-21 (for example log-viewer v1.4.0). If you published views to `resources/views/vendor/admin/`, compare your copy of `content.blade.php` with the package's: an older copy shows no manual. See https://super-admin.org/laravel/user-manual/ for all options.
 
 ## Upgrading from 1.x to 2.x
 
@@ -185,7 +206,7 @@ See [Templates](templates.md).
 
 ### Step 5. Check what you customised
 
-- **`config/admin.php`**: keep your file. The new settings (`template`, `template_switcher`, `two_factor`, `upgrade_notice`, and `settings_table`, `settings_model`, `load_migrations` under `database`) have defaults. Copy a section from the package's `config/admin.php` only when you want to change it. Do not run `vendor:publish --tag=super-admin-config --force`: it replaces your file.
+- **`config/admin.php`**: keep your file. The new settings (`template`, `template_switcher`, `two_factor`, `manual`, `upgrade_notice`, and `settings_table`, `settings_model`, `load_migrations` under `database`) have defaults. Copy a section from the package's `config/admin.php` only when you want to change it. Do not run `vendor:publish --tag=super-admin-config --force`: it replaces your file.
 - **Published views** in `resources/views/vendor/admin/` now apply to every template. Views copied from 1.x contain Bootstrap markup; move them to `resources/views/vendor/admin/bootstrap-classic/` so they only change that template, and delete the ones you never edited.
 - **A custom `AuthController`** that overrides `postLogin()` skips the two-factor check. Call `parent::postLogin($request)` from it, or keep two-factor off.
 - **Published language files** from 1.x lack the new texts; Super Admin shows English for those until you add them.

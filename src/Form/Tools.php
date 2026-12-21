@@ -175,7 +175,7 @@ class Tools implements Renderable
 
         return <<<HTML
 <div class="btn-group">
-    <a href="{$this->getListPath()}" class="btn btn-sm btn-default btn-light me-2" title="{$text}"><i class="icon-list"></i><span class="hidden-xs">&nbsp;{$text}</span></a>
+    <a href="{$this->getListPath()}" data-manual="list" class="btn btn-sm btn-default btn-light me-2" title="{$text}"><i class="icon-list"></i><span class="hidden-xs">&nbsp;{$text}</span></a>
 </div>
 HTML;
     }
@@ -191,7 +191,7 @@ HTML;
 
         return <<<HTML
 <div class="btn-group">
-    <a href="{$this->getViewPath()}" class="btn btn-sm btn-primary me-2" title="{$view}">
+    <a href="{$this->getViewPath()}" data-manual="view" class="btn btn-sm btn-primary me-2" title="{$view}">
         <i class="icon-eye"></i><span class="hidden-xs"> {$view}</span>
     </a>
 </div>
@@ -211,7 +211,7 @@ HTML;
 
         return <<<HTML
 <div class="btn-group">
-    <a  onclick="admin.resource.delete(event,this)" data-url="{$this->getDeletePath()}" data-list_url="{$this->getListPath()}" class="btn btn-sm btn-danger delete" title="{$trans['delete']}">
+    <a  onclick="admin.resource.delete(event,this)" data-url="{$this->getDeletePath()}" data-list_url="{$this->getListPath()}" data-manual="delete" class="btn btn-sm btn-danger delete" title="{$trans['delete']}">
         <i class="icon-trash"></i><span class="hidden-xs">  {$trans['delete']}</span>
     </a>
 </div>

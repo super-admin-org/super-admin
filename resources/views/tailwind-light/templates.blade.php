@@ -1,6 +1,6 @@
 @include('admin::partials.template-notices')
 
-<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-manual="templates">
     @foreach($templates as $template)
         <div class="glass-card overflow-hidden flex flex-col {{ $template['isActive'] ? 'ring-2 ring-primary-500/70' : '' }}">
             <div class="p-4 pb-0">
@@ -63,7 +63,7 @@
                             @csrf
                             @method('PUT')
                             <input type="hidden" name="template" value="{{ $template['name'] }}">
-                            <button type="submit" class="glass-btn-primary w-full justify-center" {{ $switcherEnabled && $canStore ? '' : 'disabled' }}>
+                            <button type="submit" class="glass-btn-primary w-full justify-center" data-manual="activate" {{ $switcherEnabled && $canStore ? '' : 'disabled' }}>
                                 <i class="icon-paint-brush"></i> {{ Admin::template()->text('activate') }}
                             </button>
                         </form>

@@ -18,7 +18,7 @@
             <form method="POST" action="{{ route('admin.auth.templates.destroy') }}">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="glass-btn-secondary glass-btn-sm">
+                <button type="submit" class="glass-btn-secondary glass-btn-sm" data-manual="reset">
                     <i class="icon-undo"></i> {{ Admin::template()->text('reset') }}
                 </button>
             </form>

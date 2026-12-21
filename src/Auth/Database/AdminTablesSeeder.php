@@ -63,7 +63,7 @@ class AdminTablesSeeder extends Seeder
                 'name' => 'Auth management',
                 'slug' => 'auth.management',
                 'http_method' => '',
-                'http_path' => "/auth/roles\r\n/auth/permissions\r\n/auth/menu\r\n/auth/logs\r\n/auth/templates",
+                'http_path' => "/auth/roles\r\n/auth/permissions\r\n/auth/menu\r\n/auth/logs\r\n/auth/templates\r\n/auth/panel",
             ],
         ]);
 
@@ -127,6 +127,13 @@ class AdminTablesSeeder extends Seeder
                 'title' => 'Templates',
                 'icon' => 'icon-palette',
                 'uri' => 'auth/templates',
+            ],
+            [
+                'parent_id' => 2,
+                'order' => 9,
+                'title' => 'Panel settings',
+                'icon' => 'icon-sliders-h',
+                'uri' => 'auth/panel',
             ],
         ]);
 

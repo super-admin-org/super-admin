@@ -1,4 +1,4 @@
-<div class="dropdown btn-group grid-column-selector dropdown" id="grid-column-selector" data-defaults='{{ implode(",",$defaults) }}'>
+<div class="dropdown btn-group grid-column-selector dropdown" id="grid-column-selector" data-manual="columns" data-defaults='{{ implode(",",$defaults) }}'>
     <button type="button" class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
         <i class="icon-table"></i>
         <span class="caret"></span>

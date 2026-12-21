@@ -11,6 +11,7 @@
 		@endif
 
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/styles.css")}}">
+		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-manual.css")}}">
 	</head>
 	<body class="bg-light" @if(config('admin.login_background_image'))style="background: url({{config('admin.login_background_image')}}) no-repeat;background-size: cover;"@endif>
 		<div class="d-flex justify-content-center align-items-center h-100">
@@ -34,11 +35,11 @@
 							<input type="text" class="form-control form-control-lg font-monospace" name="code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="000000" required autofocus>
 						</div>
 
-						<button type="submit" class="btn btn-primary w-100">{{ Admin::twoFactor()->text('verify') }}</button>
+						<button type="submit" data-manual="verify" class="btn btn-primary w-100">{{ Admin::twoFactor()->text('verify') }}</button>
 					</form>
 
 					<details class="mt-4" @if($errors->has('recovery_code')) open @endif>
-						<summary class="small text-muted">{{ Admin::twoFactor()->text('use_recovery_code') }}</summary>
+						<summary class="small text-muted" data-manual="recovery">{{ Admin::twoFactor()->text('use_recovery_code') }}</summary>
 
 						<form action="{{ admin_url('auth/two-factor/challenge') }}" method="post" class="mt-2">
 							<input type="hidden" name="_token" value="{{ csrf_token() }}">
@@ -60,7 +61,11 @@
 						<a href="{{ admin_url('auth/login') }}">{{ Admin::twoFactor()->text('back_to_login') }}</a>
 					</p>
 				</div>
+				<p class="text-center text-muted small mt-3">Powered by <a href="https://super-admin.org/" target="_blank" rel="noopener">Super Admin</a></p>
+
+				@include('admin::partials.manual')
 			</div>
 		</div>
+		<script src="{{ Admin::asset('super-admin/js/super-admin-manual.js') }}"></script>
 	</body>
 </html>

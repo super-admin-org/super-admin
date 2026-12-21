@@ -32,5 +32,7 @@
             {!! $_content_ !!}
         @endif
 
+        @include('admin::partials.manual', ['manualTitle' => strip_tags((string) $header)])
+
     </section>
 @endsection

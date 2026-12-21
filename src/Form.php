@@ -1356,6 +1356,8 @@ class Form implements Renderable
      */
     public function render()
     {
+        Admin::manual()->saw('form');
+
         try {
             return $this->builder->render();
         } catch (\Exception $e) {
