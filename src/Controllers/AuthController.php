@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use SuperAdmin\Admin\Auth\SensitiveData;
 use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
 use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Form;
@@ -93,7 +94,7 @@ class AuthController extends Controller
             RateLimiter::hit($rate_limit_key, $throttle_timeout);
         }
 
-        return back()->withInput()->withErrors([
+        return back()->withInput(SensitiveData::strip((array) request()->input()))->withErrors([
             $this->username() => $this->getFailedLoginMessage(),
         ]);
     }
@@ -276,18 +277,24 @@ class AuthController extends Controller
         $form->display('username', trans('admin.username'));
         $form->text('name', trans('admin.name'))->rules('required');
         $form->image('avatar', trans('admin.avatar'));
-        $form->password('password', trans('admin.password'))->rules('confirmed|required');
-        $form->password('password_confirmation', trans('admin.password_confirmation'))->rules('required')
-            ->default(function ($form) {
-                return $form->model()->password;
+        // The stored hash never reaches the page: an empty password keeps the current one.
+        $form->password('password', trans('admin.password'))
+            ->creationRules('required|confirmed')
+            ->updateRules('nullable|confirmed')
+            ->customFormat(function () {
+                return null;
             });
+        $form->password('password_confirmation', trans('admin.password_confirmation'))
+            ->rules('nullable|same:password');
 
         $form->setAction(admin_url('auth/setting'));
 
         $form->ignore(['password_confirmation']);
 
         $form->saving(function (Form $form) {
-            if ($form->password && $form->model()->password != $form->password) {
+            if (! $form->password) {
+                $form->password = $form->model()->password;
+            } elseif ($form->model()->password != $form->password) {
                 $form->password = Hash::make($form->password);
             }
         });

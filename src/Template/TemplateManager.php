@@ -270,7 +270,7 @@ class TemplateManager
      */
     public function forget(): void
     {
-        $this->settingModel()::query()->where('key', self::SETTING_KEY)->delete();
+        $this->settingModel()::query()->where('key', self::SETTING_KEY)->get()->each->delete();
 
         $this->apply($this->configured());
     }

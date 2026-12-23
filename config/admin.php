@@ -234,6 +234,8 @@ return [
     |
     | enable:   show the manuals ('ADMIN_MANUAL', true or false)
     | language: 'english', 'bangla' or 'both' ('ADMIN_MANUAL_LANGUAGE')
+    | groups:   show the manuals of the panel's own pages and its extensions
+    |           (super_admin) and of your application's pages (project)
     | hidden:   pages that show no manual, such as ['auth/login', 'auth/logs']
     | panel:    allow administrators to change these on Admin > Panel settings.
     |           Set to false to always use the values above.
@@ -245,6 +247,10 @@ return [
     'manual' => [
         'enable' => env('ADMIN_MANUAL', true),
         'language' => env('ADMIN_MANUAL_LANGUAGE', 'english'),
+        'groups' => [
+            'super_admin' => true,
+            'project' => true,
+        ],
         'hidden' => [],
         'panel' => true,
     ],
@@ -310,6 +316,9 @@ return [
         'settings_table' => 'admin_settings',
         'settings_model' => Setting::class,
 
+        // Old and new values of what changed in the panel, for audits and rollbacks.
+        'history_table' => 'admin_change_history',
+
         // Run the package migrations with `php artisan migrate` without publishing them.
         // Set to false if you publish the migrations and edit your copies.
         'load_migrations' => true,
@@ -351,6 +360,71 @@ return [
             'password_remember' => '*****-filtered-out-*****',
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | User hierarchy
+    |--------------------------------------------------------------------------
+    |
+    | Every user has a parent. What a user may do and which rows they own flow
+    | up to their parents, never down. Administrators change these switches on
+    | the Users list; these values apply until then. Each user can differ from
+    | the defaults in the user form.
+    |
+    */
+    'hierarchy' => [
+
+        // The master switch. New installs turn it on.
+        'enable' => false,
+
+        // Parents also have the permissions of the users below them.
+        'permissions' => true,
+
+        // Parents also see the rows of the users below them (models with the
+        // OwnedByAdminUser trait).
+        'rows' => true,
+
+        // Users who are not administrators manage only the users below them.
+        'users' => true,
+
+        // The user at the top of the tree, and the parent of new users.
+        'root' => 1,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Change history
+    |--------------------------------------------------------------------------
+    |
+    | Keep the old and new values of every record changed in the panel, so
+    | administrators can review a change and roll it back (Admin > Change
+    | history). Entries are kept until `php artisan admin:history --prune=DAYS`.
+    |
+    */
+    'history' => [
+
+        'enable' => env('ADMIN_HISTORY', true),
+
+        // Models that are not recorded, as class names.
+        'except' => [],
+
+        // Deleted uploads move to this private disk, so a rollback can restore
+        // them. Set to null to delete them at once.
+        'trash_disk' => 'local',
+        'trash_directory' => 'admin-trash',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sensitive fields
+    |--------------------------------------------------------------------------
+    |
+    | Passwords, two-factor secrets, recovery codes, tokens and API keys are
+    | always masked in the operation log and the change history, and never kept
+    | in the session. Add the names of your own secret fields here.
+    |
+    */
+    'sensitive_fields' => [],
 
     /*
     |--------------------------------------------------------------------------

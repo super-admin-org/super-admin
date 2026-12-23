@@ -36,20 +36,38 @@
                 </div>
             </div>
 
+            <div class="grid gap-5 sm:grid-cols-2" data-manual="manual-groups">
+                @foreach($groups as $group => $settings)
+                    <div>
+                        <label for="manual_{{ $group }}" class="block text-sm font-medium text-gray-700 mb-1">{{ admin_text('panel.group_'.$group) }}</label>
+                        <select id="manual_{{ $group }}" name="manual_{{ $group }}" class="glass-input w-full" {{ $locked ? 'disabled' : '' }}>
+                            <option value="1" {{ $settings['enabled'] ? 'selected' : '' }}>{{ admin_text('panel.show') }}</option>
+                            <option value="0" {{ $settings['enabled'] ? '' : 'selected' }}>{{ admin_text('panel.hide') }}</option>
+                        </select>
+                        <p class="text-xs text-gray-500 mt-1">{{ admin_text('panel.group_'.$group.'_help') }}</p>
+                    </div>
+                @endforeach
+            </div>
+
             <fieldset data-manual="manual-hidden">
                 <legend class="block text-sm font-medium text-gray-700">{{ admin_text('panel.hidden') }}</legend>
                 <p class="text-xs text-gray-500 mb-2">{{ admin_text('panel.hidden_help') }}</p>
                 @if($errors->has('manual_hidden.*'))
                     <p class="text-xs text-red-600 mb-2">{{ $errors->first('manual_hidden.*') }}</p>
                 @endif
-                <div class="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200/60 bg-white/40 p-3">
-                    @foreach($pages as $page => $title)
-                        <label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
-                            <input type="checkbox" name="manual_hidden[]" value="{{ $page }}" class="mt-0.5 rounded border-gray-300 text-primary-500" {{ in_array($page, $hidden, true) ? 'checked' : '' }} {{ $locked ? 'disabled' : '' }}>
-                            <span>{{ $title }} <code class="text-xs text-gray-400">{{ $page }}</code></span>
-                        </label>
-                    @endforeach
-                </div>
+                @foreach($groups as $group => $settings)
+                    <p class="text-sm font-medium text-gray-700 mt-3 mb-1">{{ admin_text('panel.group_'.$group) }} ({{ count($settings['pages']) }})</p>
+                    <div class="grid gap-x-4 gap-y-1.5 sm:grid-cols-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200/60 bg-white/40 p-3" data-manual-group="{{ $group }}">
+                        @forelse($settings['pages'] as $page => $title)
+                            <label class="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input type="checkbox" name="manual_hidden[]" value="{{ $page }}" class="mt-0.5 rounded border-gray-300 text-primary-500" {{ in_array($page, $hidden, true) ? 'checked' : '' }} {{ $locked ? 'disabled' : '' }}>
+                                <span>{{ $title }} <code class="text-xs text-gray-400">{{ $page }}</code></span>
+                            </label>
+                        @empty
+                            <span class="text-sm text-gray-500">{{ admin_text('panel.no_pages') }}</span>
+                        @endforelse
+                    </div>
+                @endforeach
             </fieldset>
 
             <div class="flex flex-wrap items-center gap-2">

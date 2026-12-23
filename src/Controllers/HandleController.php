@@ -13,6 +13,7 @@ use SuperAdmin\Admin\Actions\Action;
 use SuperAdmin\Admin\Actions\GridAction;
 use SuperAdmin\Admin\Actions\Response;
 use SuperAdmin\Admin\Actions\RowAction;
+use SuperAdmin\Admin\Auth\SensitiveData;
 use SuperAdmin\Admin\Grid\Selectable;
 use SuperAdmin\Admin\Widgets\Form;
 
@@ -26,7 +27,7 @@ class HandleController extends Controller
         $form = $this->resolveForm($request);
 
         if ($errors = $form->validate($request)) {
-            return back()->withInput()->withErrors($errors);
+            return back()->withInput(SensitiveData::strip((array) request()->input()))->withErrors($errors);
         }
 
         return $form->sanitize()->handle($request);

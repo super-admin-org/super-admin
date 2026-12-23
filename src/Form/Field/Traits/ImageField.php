@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
+use SuperAdmin\Admin\Facades\Admin;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 trait ImageField
@@ -197,7 +198,7 @@ trait ImageField
         $path = $path.'-'.$name.'.'.$ext;
 
         if ($this->storage->exists($path)) {
-            $this->storage->delete($path);
+            Admin::history()->deleteFile($this->storage, $this->diskName, $path);
         }
     }
 

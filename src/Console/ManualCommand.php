@@ -16,6 +16,8 @@ class ManualCommand extends Command
     protected $signature = 'admin:manual
         {--show : Show the user manuals}
         {--hide : Hide the user manuals}
+        {--super-admin= : Manuals of the pages of the panel and its extensions: show or hide}
+        {--project= : Manuals of the pages of your application: show or hide}
         {--language= : Language of the manuals: english, bangla or both}
         {--reset : Forget the settings chosen in the admin panel and use config/admin.php}
         {--menu : Add the "Panel settings" item to the Admin menu and the auth/panel path to the "Auth management" permission}';
@@ -36,7 +38,25 @@ class ManualCommand extends Command
         }
 
         $language = $this->option('language');
-        $changes = $this->option('show') || $this->option('hide') || $language !== null || $this->option('reset');
+        $groups = [];
+
+        foreach (['super-admin' => ManualManager::GROUP_PANEL, 'project' => ManualManager::GROUP_PROJECT] as $option => $group) {
+            $value = $this->option($option);
+
+            if ($value === null) {
+                continue;
+            }
+
+            if (! in_array($value, ['show', 'hide'], true)) {
+                $this->error("Give --{$option} the value show or hide.");
+
+                return self::FAILURE;
+            }
+
+            $groups[$group] = $value === 'show';
+        }
+
+        $changes = $this->option('show') || $this->option('hide') || $language !== null || $groups !== [] || $this->option('reset');
 
         if ($changes && ! $manuals->canStore()) {
             $this->error(admin_text('panel.not_migrated'));
@@ -54,7 +74,7 @@ class ManualCommand extends Command
             }
 
             $enabled = $this->option('hide') ? false : ($this->option('show') ? true : $manuals->enabled());
-            $manuals->save($enabled, $language ?? $manuals->language(), $manuals->hidden());
+            $manuals->save($enabled, $language ?? $manuals->language(), $manuals->hidden(), $groups);
         }
 
         $this->status($manuals);
@@ -68,6 +88,8 @@ class ManualCommand extends Command
 
         $this->table(['Setting', 'Value'], [
             ['Manuals', $manuals->enabled() ? 'shown' : 'hidden'],
+            ['Super Admin pages', $manuals->groupEnabled(ManualManager::GROUP_PANEL) ? 'shown' : 'hidden'],
+            ['Project pages', $manuals->groupEnabled(ManualManager::GROUP_PROJECT) ? 'shown' : 'hidden'],
             ['Language', $manuals->language()],
             ['Pages without a manual', $hidden === [] ? '-' : implode(', ', $hidden)],
             ['Set by', $manuals->isStored() ? 'admin panel (admin_settings)' : 'config/admin.php (manual)'],

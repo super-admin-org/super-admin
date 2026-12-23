@@ -36,22 +36,40 @@
                         </div>
                     </div>
 
+                    <div class="row g-3 mb-3" data-manual="manual-groups">
+                        @foreach($groups as $group => $settings)
+                            <div class="col-sm-6">
+                                <label for="manual_{{ $group }}" class="form-label">{{ admin_text('panel.group_'.$group) }}</label>
+                                <select id="manual_{{ $group }}" name="manual_{{ $group }}" class="form-select" {{ $locked ? 'disabled' : '' }}>
+                                    <option value="1" {{ $settings['enabled'] ? 'selected' : '' }}>{{ admin_text('panel.show') }}</option>
+                                    <option value="0" {{ $settings['enabled'] ? '' : 'selected' }}>{{ admin_text('panel.hide') }}</option>
+                                </select>
+                                <small class="text-muted">{{ admin_text('panel.group_'.$group.'_help') }}</small>
+                            </div>
+                        @endforeach
+                    </div>
+
                     <fieldset class="mb-3" data-manual="manual-hidden">
                         <legend class="form-label fs-6 mb-0">{{ admin_text('panel.hidden') }}</legend>
                         <small class="text-muted d-block mb-2">{{ admin_text('panel.hidden_help') }}</small>
                         @if($errors->has('manual_hidden.*'))
                             <div class="text-danger small mb-2">{{ $errors->first('manual_hidden.*') }}</div>
                         @endif
-                        <div class="row g-1 border rounded p-2 overflow-auto" style="max-height: 20rem;">
-                            @foreach($pages as $page => $title)
-                                <div class="col-sm-6">
-                                    <div class="form-check">
-                                        <input type="checkbox" class="form-check-input" name="manual_hidden[]" value="{{ $page }}" id="manual-hidden-{{ $loop->index }}" {{ in_array($page, $hidden, true) ? 'checked' : '' }} {{ $locked ? 'disabled' : '' }}>
-                                        <label class="form-check-label" for="manual-hidden-{{ $loop->index }}">{{ $title }} <code class="small text-muted">{{ $page }}</code></label>
+                        @foreach($groups as $group => $settings)
+                            <div class="fw-semibold mt-3 mb-1">{{ admin_text('panel.group_'.$group) }} ({{ count($settings['pages']) }})</div>
+                            <div class="row g-1 border rounded p-2 mx-0 overflow-auto" style="max-height: 20rem;" data-manual-group="{{ $group }}">
+                                @forelse($settings['pages'] as $page => $title)
+                                    <div class="col-sm-6">
+                                        <div class="form-check">
+                                            <input type="checkbox" class="form-check-input" name="manual_hidden[]" value="{{ $page }}" id="manual-hidden-{{ $group }}-{{ $loop->index }}" {{ in_array($page, $hidden, true) ? 'checked' : '' }} {{ $locked ? 'disabled' : '' }}>
+                                            <label class="form-check-label" for="manual-hidden-{{ $group }}-{{ $loop->index }}">{{ $title }} <code class="small text-muted">{{ $page }}</code></label>
+                                        </div>
                                     </div>
-                                </div>
-                            @endforeach
-                        </div>
+                                @empty
+                                    <div class="text-muted">{{ admin_text('panel.no_pages') }}</div>
+                                @endforelse
+                            </div>
+                        @endforeach
                     </fieldset>
 
                     <button type="submit" class="btn btn-primary" data-manual="save" {{ $locked ? 'disabled' : '' }}>

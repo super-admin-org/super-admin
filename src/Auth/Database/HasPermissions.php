@@ -3,6 +3,7 @@
 namespace SuperAdmin\Admin\Auth\Database;
 
 use Illuminate\Support\Collection;
+use SuperAdmin\Admin\Facades\Admin;
 
 trait HasPermissions
 {
@@ -13,7 +14,9 @@ trait HasPermissions
      */
     public function allPermissions(): Collection
     {
-        return $this->roles()->with('permissions')->get()->pluck('permissions')->flatten()->merge($this->permissions);
+        return $this->roles()->with('permissions')->get()->pluck('permissions')->flatten()
+            ->merge($this->permissions)
+            ->merge(Admin::hierarchy()->inheritedPermissions($this)->pluck('permission'));
     }
 
     /**
@@ -35,7 +38,11 @@ trait HasPermissions
             return true;
         }
 
-        return $this->roles->pluck('permissions')->flatten()->pluck('slug')->contains($ability);
+        if ($this->roles->pluck('permissions')->flatten()->pluck('slug')->contains($ability)) {
+            return true;
+        }
+
+        return Admin::hierarchy()->inheritedPermissions($this)->pluck('permission.slug')->contains($ability);
     }
 
     /**
@@ -79,6 +86,14 @@ trait HasPermissions
     }
 
     /**
+     * Check if user is in $roles, or inherits one of them from a user below.
+     */
+    public function inRolesOrInherits(array $roles = []): bool
+    {
+        return $this->inRoles($roles) || Admin::hierarchy()->inheritedRoles($this)->intersect($roles)->isNotEmpty();
+    }
+
+    /**
      * If visible for roles.
      */
     public function visible(array $roles = []): bool
@@ -89,20 +104,34 @@ trait HasPermissions
 
         $roles = array_column($roles, 'slug');
 
-        return $this->inRoles($roles) || $this->isAdministrator();
+        return $this->isAdministrator() || $this->inRolesOrInherits($roles);
     }
 
     /**
-     * Detach models from the relationship.
+     * Keep the user tree whole, and detach models from the relationship.
      *
      * @return void
      */
     protected static function bootHasPermissions()
     {
-        static::deleting(function ($model) {
-            $model->roles()->detach();
+        static::saving(function ($model) {
+            Admin::hierarchy()->prepareUser($model);
+        });
 
-            $model->permissions()->detach();
+        static::saved(function () {
+            Admin::hierarchy()->flush();
+        });
+
+        static::deleted(function () {
+            Admin::hierarchy()->flush();
+        });
+
+        static::deleting(function ($model) {
+            Admin::hierarchy()->prepareDelete($model);
+
+            Admin::history()->syncRelation($model, 'roles', []);
+
+            Admin::history()->syncRelation($model, 'permissions', []);
         });
     }
 }

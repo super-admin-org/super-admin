@@ -2,12 +2,15 @@
 
 namespace SuperAdmin\Admin;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use SuperAdmin\Admin\Auth\Hierarchy;
 use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
+use SuperAdmin\Admin\History\ChangeHistory;
 use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Manual\ManualManager;
 use SuperAdmin\Admin\Template\TemplateManager;
@@ -40,6 +43,9 @@ class AdminServiceProvider extends ServiceProvider
         Console\TemplateCommand::class,
         Console\LintViewsCommand::class,
         Console\TwoFactorCommand::class,
+        Console\RedactLogCommand::class,
+        Console\HistoryCommand::class,
+        Console\HierarchyCommand::class,
         Console\ManualCommand::class,
         Console\UpgradeCommand::class,
     ];
@@ -54,6 +60,7 @@ class AdminServiceProvider extends ServiceProvider
         'admin.throttle' => Middleware\Throttle::class,
         'admin.pjax' => Middleware\Pjax::class,
         'admin.log' => Middleware\LogOperation::class,
+        'admin.history' => Middleware\RecordHistory::class,
         'admin.permission' => Middleware\Permission::class,
         'admin.bootstrap' => Middleware\Bootstrap::class,
         'admin.session' => Middleware\Session::class,
@@ -70,6 +77,7 @@ class AdminServiceProvider extends ServiceProvider
             'admin.throttle',
             'admin.pjax',
             'admin.log',
+            'admin.history',
             'admin.bootstrap',
             'admin.permission',
             //            'admin.session',
@@ -96,6 +104,21 @@ class AdminServiceProvider extends ServiceProvider
         $this->compatibleBlade();
         $this->bladeDirectives();
         $this->flushPageAssetsAfterRequests();
+        $this->recordModelChanges();
+    }
+
+    /**
+     * Pass every model change to the change history, which keeps those made in the panel.
+     */
+    protected function recordModelChanges(): void
+    {
+        foreach (['created', 'updated', 'deleted'] as $event) {
+            $this->app['events']->listen("eloquent.{$event}: *", function ($name, array $payload) use ($event): void {
+                if (isset($payload[0]) && $payload[0] instanceof Model) {
+                    $this->app->make(ChangeHistory::class)->recordEvent($event, $payload[0]);
+                }
+            });
+        }
     }
 
     /**
@@ -233,6 +256,8 @@ class AdminServiceProvider extends ServiceProvider
         $this->app->singleton(TwoFactor::class);
         $this->app->singleton(ManualManager::class);
         $this->app->singleton(Upgrade::class);
+        $this->app->singleton(ChangeHistory::class);
+        $this->app->singleton(Hierarchy::class);
 
         $this->loadAdminAuthConfig();
 

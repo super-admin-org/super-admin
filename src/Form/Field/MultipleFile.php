@@ -5,6 +5,7 @@ namespace SuperAdmin\Admin\Form\Field;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Form;
 use SuperAdmin\Admin\Form\Field;
 use SuperAdmin\Admin\Form\Field\Traits\HasMediaPicker;
@@ -372,7 +373,7 @@ class MultipleFile extends Field
                     $this->destroyThumbnailFile($file, $name);
                 }
             }
-            $this->storage->delete($file);
+            Admin::history()->deleteFile($this->storage, $this->diskName, $file);
         }
     }
 

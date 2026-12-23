@@ -189,6 +189,7 @@ class BuiltInManuals
                 ->needs(...$needPermissions)
                 ->step('.grid-create-btn', 'Press New to add an account.', 'নতুন অ্যাকাউন্ট যোগ করতে New চাপুন।')
                 ->step('[data-manual="row-actions"]', 'Edit a user to change their roles or password. Delete removes the account.', 'রোল বা পাসওয়ার্ড বদলাতে ইউজার এডিট করুন। Delete অ্যাকাউন্টটি মুছে দেয়।')
+                ->step('[data-manual="hierarchy"]', 'Administrators open Hierarchy settings to choose what flows up from a user to the users above.', 'ইউজারের কাছ থেকে উপরের ইউজারদের কাছে কী যাবে, অ্যাডমিনিস্ট্রেটর হায়ারার্কি সেটিংস খুলে তা বেছে নেন।')
                 ->docs('users'),
 
             'auth/users/form' => Manual::make('Users: form')
@@ -200,6 +201,7 @@ class BuiltInManuals
                 ->step('#password', 'Type a password, and again in Password confirmation.', 'পাসওয়ার্ড লিখুন, এবং Password confirmation-এ আবার লিখুন।')
                 ->step('[name="roles[]"]', 'Choose the roles. The user may open what the roles\' permissions allow.', 'রোল বেছে নিন। রোলের পারমিশন যা অনুমতি দেয়, ইউজার তা-ই খুলতে পারবেন।')
                 ->step('[name="permissions[]"]', 'Choose permissions for this user alone, besides the roles\' ones.', 'রোলের পারমিশনের বাইরে শুধু এই ইউজারের জন্য পারমিশন বেছে নিন।')
+                ->step('[name="parent_id"]', 'Choose the parent: the user above. Permissions and rows flow up to the parent, never down.', 'প্যারেন্ট বেছে নিন: উপরের ইউজার। পারমিশন ও সারি উপরে প্যারেন্টের কাছে যায়, নিচে কখনো নয়।')
                 ->step(...static::step('save'))
                 ->docs('users'),
 
@@ -215,6 +217,7 @@ class BuiltInManuals
                 ->needs(...$needPermissions)
                 ->step('#slug', 'Type a short slug, such as editor.', 'একটি ছোট স্লাগ লিখুন, যেমন editor।')
                 ->step('#name', 'Type the name that admins see, such as Editor.', 'অ্যাডমিনরা যে নাম দেখবেন সেটি লিখুন, যেমন Editor।')
+                ->step('#level', 'Type the level. A higher number ranks higher, and with the user hierarchy on, nobody creates users or roles above their own level.', 'লেভেল লিখুন। বড় সংখ্যা মানে উঁচু রোল; ইউজার হায়ারার্কি চালু থাকলে কেউ নিজের লেভেলের উপরের ইউজার বা রোল তৈরি করতে পারে না।')
                 ->step('[name="permissions[]"]', 'Move the permissions that the role gives to the right-hand list.', 'রোলটি যে পারমিশনগুলো দেবে সেগুলো ডান পাশের তালিকায় নিন।')
                 ->step(...static::step('save'))
                 ->docs('roles'),
@@ -273,6 +276,16 @@ class BuiltInManuals
                 ->step(...static::step('pages'))
                 ->docs('operation-log'),
 
+            'auth/history' => Manual::make('Change history')
+                ->intro(
+                    'The change history keeps the old and new values of everything changed in the panel, and can put the old values back. Only administrators see it. Passwords and other secrets are never kept.',
+                    'পরিবর্তনের ইতিহাসে প্যানেলে বদলানো সবকিছুর আগের ও পরের মান থাকে, এবং আগের মান ফিরিয়ে আনা যায়। শুধু অ্যাডমিনিস্ট্রেটর এটি দেখেন। পাসওয়ার্ড ও অন্য গোপন তথ্য কখনো রাখা হয় না।'
+                )
+                ->step(...static::step('filter'))
+                ->step('[data-manual="row-actions"]', 'Open an entry to compare the values and roll the change back.', 'মান তুলনা করতে ও পরিবর্তন ফেরাতে একটি এন্ট্রি খুলুন।')
+                ->step(...static::step('pages'))
+                ->docs('change-history'),
+
             'auth/templates' => Manual::make('Templates')
                 ->intro('A template is the look of the whole panel. Every admin sees the template you activate.', 'টেমপ্লেট হলো পুরো প্যানেলের চেহারা। আপনি যে টেমপ্লেট চালু করবেন, সব অ্যাডমিন সেটিই দেখবেন।')
                 ->step('[data-manual="templates"]', 'Look at the preview of each template.', 'প্রতিটি টেমপ্লেটের প্রিভিউ দেখুন।')
@@ -284,6 +297,7 @@ class BuiltInManuals
                 ->intro('Settings for the whole panel and every admin.', 'পুরো প্যানেল ও সব অ্যাডমিনের জন্য সেটিংস।')
                 ->step('#manual', 'Show or hide these user manuals.', 'এই ইউজার ম্যানুয়ালগুলো দেখান বা লুকান।')
                 ->step('#manual_language', 'Choose the language of the manuals: English, Bangla, or both.', 'ম্যানুয়ালের ভাষা বেছে নিন: ইংরেজি, বাংলা, বা দুটোই।')
+                ->step('[data-manual="manual-groups"]', 'Show or hide the manuals of the Super Admin pages and of your project\'s pages separately.', 'Super Admin-এর পেজ ও আপনার প্রজেক্টের পেজের ম্যানুয়াল আলাদাভাবে দেখান বা লুকান।')
                 ->step('[data-manual="manual-hidden"]', 'Tick the pages that show no manual.', 'যে পেজগুলোতে ম্যানুয়াল দেখাবে না সেগুলো টিক দিন।')
                 ->step('[data-manual="save"]', 'Press Save.', 'Save চাপুন।')
                 ->step('[data-manual="other-settings"]', 'The template and the two-factor policy have pages of their own.', 'টেমপ্লেট ও টু-ফ্যাক্টর নীতির নিজস্ব পেজ আছে।')

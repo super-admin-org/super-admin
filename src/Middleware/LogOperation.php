@@ -5,6 +5,7 @@ namespace SuperAdmin\Admin\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use SuperAdmin\Admin\Auth\Database\OperationLog as OperationLogModel;
+use SuperAdmin\Admin\Auth\SensitiveData;
 use SuperAdmin\Admin\Facades\Admin;
 
 class LogOperation
@@ -24,7 +25,7 @@ class LogOperation
                 'path' => substr($request->path(), 0, 255),
                 'method' => $request->method(),
                 'ip' => $request->getClientIp(),
-                'input' => json_encode($this->filterInput((array) $request->input())),
+                'input' => json_encode(SensitiveData::redactRequest($request->path(), $this->filterInput((array) $request->input()))),
             ];
 
             try {

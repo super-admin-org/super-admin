@@ -5,6 +5,7 @@ namespace SuperAdmin\Admin\Auth\Database;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\DB;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Traits\DefaultDatetimeFormat;
 use SuperAdmin\Admin\Traits\ModelTree;
 
@@ -96,7 +97,7 @@ class Menu extends Model
         static::treeBoot();
 
         static::deleting(function ($model) {
-            $model->roles()->detach();
+            Admin::history()->syncRelation($model, 'roles', []);
         });
     }
 }

@@ -120,6 +120,44 @@ Make sure to configure the corresponding disk in `config/filesystems.php`:
 ],
 ```
 
+## User Manual
+
+Since 2.1.0. Each page shows a short manual under its content. Administrators change these values on **Admin > Panel settings**, unless `panel` is `false`; the values here apply until then. See [User manual for your pages](https://super-admin.org/laravel/user-manual/).
+
+```php
+'manual' => [
+    'enable'   => env('ADMIN_MANUAL', true),
+    'language' => env('ADMIN_MANUAL_LANGUAGE', 'english'), // english, bangla or both
+    'groups'   => [                 // Since 2.2.0
+        'super_admin' => true,      // The pages of the panel and its extensions
+        'project'     => true,      // The pages of your application
+    ],
+    'hidden'   => [],               // Pages without a manual, such as 'auth/users' or 'posts'
+    'panel'    => true,             // false locks these settings in the panel
+],
+```
+
+## User Hierarchy, Change History and Secrets
+
+Since 2.2.0. Administrators change the hierarchy switches on **Admin > Users**; these values apply until then. See [User Hierarchy](user-hierarchy.md) and [Change History and Rollback](change-history.md).
+
+```php
+'hierarchy' => [
+    'enable'      => false, // The master switch; new installs turn it on
+    'permissions' => true,  // Parents have the permissions of the users below
+    'rows'        => true,  // Parents see the rows of the users below
+    'users'       => true,  // Limit the users page to the users below
+    'root'        => 1,     // The user at the top, and the parent of new users
+],
+'history' => [
+    'enable'          => env('ADMIN_HISTORY', true), // Record the changes made in the panel
+    'except'          => [],            // Models that are not recorded
+    'trash_disk'      => 'local',       // Private disk for deleted uploads; null deletes them at once
+    'trash_directory' => 'admin-trash',
+],
+'sensitive_fields' => [],  // Your own secret fields, besides passwords, tokens and keys
+```
+
 ## Layout & Appearance
 
 ```php

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Traits\DefaultDatetimeFormat;
 
 class Permission extends Model
@@ -142,8 +143,14 @@ class Permission extends Model
     {
         parent::boot();
 
+        static::saving(function ($model) {
+            Admin::hierarchy()->guardPermission($model);
+        });
+
         static::deleting(function ($model) {
-            $model->roles()->detach();
+            Admin::hierarchy()->guardPermission($model);
+
+            Admin::history()->syncRelation($model, 'roles', []);
         });
     }
 }

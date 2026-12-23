@@ -44,7 +44,9 @@ class Permission
             return true;
         }
 
-        if (! Admin::user()->inRoles($roles)) {
+        $user = Admin::user();
+
+        if (! (method_exists($user, 'inRolesOrInherits') ? $user->inRolesOrInherits($roles) : $user->inRoles($roles))) {
             static::error();
         }
     }

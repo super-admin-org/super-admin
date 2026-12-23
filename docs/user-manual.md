@@ -1,6 +1,6 @@
 # Super Admin – User Manual and Developer Guide
 
-Version 1.3.0 · October 2026 · Package `super-admin-org/super-admin` · MIT licence
+Version 2.2.0 · December 2026 · Package `super-admin-org/super-admin` · MIT licence
 
 Super Admin is an administrative interface builder for Laravel. You describe a grid, a form, a detail page or a tree in PHP, and the package renders a complete admin panel around it: authentication, roles and permissions, a sidebar menu editor, an operation log, file uploads, exports, and two UI templates (Tailwind Light and Classic Bootstrap 5).
 
@@ -27,12 +27,16 @@ Super Admin continues a line of Laravel admin builders that started in 2016.
 | Sep 2025 | v1.1.7 – v1.1.10 | Laravel 13 support, bug fixes, code-style automation. |
 | Mar 2026 | v1.2.0, v1.2.1 | Last release on the single Bootstrap template. |
 | Mar–Oct 2026 | `template` branch | Template system: views can live in `resources/views/<template>/` with fallback to the root views; new **Tailwind Light** template (Tailwind CSS 3.4, Vite build, no Bootstrap JS); the old views kept as **super-admin-template-1**. 32 commits. |
-| Oct 2026 | **v1.3.0** | Template release. 24 bugs fixed (see section 13), the test suite runs to completion again (819 tests), this manual. |
+| Oct 2026 | **v1.3.0** | Template release. 24 bugs fixed (see section 13), the test suite runs to completion again (819 tests), this manual. Never tagged; released as part of v2.0.0. |
+| Nov 2026 | **v2.0.0** to v2.0.3 | Laravel 8 to 13, two-factor login, `admin:upgrade` (assets and migrations after `composer update`), upgrade notice, the 12 extensions reviewed and fixed. |
+| Nov–Dec 2026 | v2.0.4 to v2.0.8 | Fixes for minified assets, flash messages and long-running servers. Lists: the header row, the checkboxes and the Action column stay visible while a wide or long list scrolls. |
+| Dec 2026 | **v2.1.0** | A user manual on every page (English and Bangla), **Admin > Panel settings**, a show/hide switch on each menu item. |
+| Dec 2026 | **v2.2.0** | User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages. |
 
 ### 1.1 What is in the repository
 
 ```
-src/                      PHP source (~39,000 lines)
+src/                      PHP source (~47,000 lines)
   Admin.php               Service: builders, menu, user, navbar, assets, routes
   AdminServiceProvider    Registers views (template aware), middleware, commands, publishing
   Grid.php, Grid/         Data tables: 35 column displayers, 21 filter types, exporters, tools
@@ -40,26 +44,29 @@ src/                      PHP source (~39,000 lines)
   Show.php, Show/         Detail pages: fields, panels, relations
   Tree.php, Tree/         Nested, drag-and-drop lists
   Actions/                Row, batch and standalone actions with toast / dialog responses
-  Auth/                   Administrator, Role, Permission, Menu, OperationLog models; RBAC checks
-  Controllers/            Built-in pages (users, roles, permissions, menu, logs, auth, dashboard)
+  Auth/                   Administrator, Role, Permission, Menu, OperationLog models; RBAC checks, user hierarchy, two-factor login
+  History/                Change history and rollback
+  Manual/                 The user manual under each page
+  Template/               The active template (Admin > Templates)
+  Controllers/            Built-in pages (users, roles, permissions, menu, logs, change history, templates, panel settings, auth, dashboard)
   Middleware/             admin.auth, admin.permission, admin.log, admin.pjax, admin.bootstrap, admin.throttle
   Widgets/                Box, InfoBox, Tab, Table, Alert, Callout, Collapse, Carousel, Form, StepForm, Navbar
-  Console/                19 artisan commands (install, make, controller, menu, user, extension, ...)
+  Console/                27 artisan commands (install, upgrade, make, controller, menu, user, extension, ...)
   Layout/                 Content, Row, Column (page composition)
   Traits/HasAssets        CSS/JS registration, template-aware base assets
 resources/views/bootstrap-classic/  Bootstrap Classic template (base; fallback for views a template lacks)
-resources/views/tailwind-light/     Tailwind Light template (default); both have the same 145 views
+resources/views/tailwind-light/     Tailwind Light template (default); both have the same 153 views
 resources/assets/         Vendor libraries (axios, flatpickr, choices.js, sortable, sweetalert2, toastify, nprogress, Font Awesome, dual-listbox) and the compiled bundles
 resources/lang/           23 languages
 config/admin.php          Published configuration
 database/migrations/      Admin tables
-docs/                     This manual and 28 reference pages
-tests/                    Pest suite (BrowserKit), 819 tests
+docs/                     This manual, the user journeys and the reference pages
+tests/                    Pest suite (BrowserKit), over 1,000 tests
 ```
 
 ### 1.2 Design in one paragraph
 
-A controller extends `AdminController` and returns a `Grid`, `Form` or `Show` built with a fluent PHP API. Each builder renders Blade views from the active template; the shared JavaScript (`admin.*` namespace) loads pages over PJAX, submits forms, handles inline edits, actions and toasts. All data access goes through Eloquent, so relations, scopes and accessors work as they do in the rest of the application. Authentication uses a dedicated `admin` guard and its own tables (`admin_users`, `admin_roles`, `admin_permissions`, `admin_menu`, `admin_operation_log`), so the admin panel never mixes with the application's users.
+A controller extends `AdminController` and returns a `Grid`, `Form` or `Show` built with a fluent PHP API. Each builder renders Blade views from the active template; the shared JavaScript (`admin.*` namespace) loads pages over PJAX, submits forms, handles inline edits, actions and toasts. All data access goes through Eloquent, so relations, scopes and accessors work as they do in the rest of the application. Authentication uses a dedicated `admin` guard and its own tables (`admin_users`, `admin_roles`, `admin_permissions`, `admin_menu`, `admin_operation_log`, `admin_change_history`, `admin_settings`), so the admin panel never mixes with the application's users.
 
 ---
 
@@ -73,7 +80,7 @@ A controller extends `AdminController` and returns a `Grid`, `Form` or `Show` bu
 | Browser | Current Chrome, Edge, Firefox, Safari (the Tailwind template uses `backdrop-filter` and `:has()`) |
 | Node.js | Not required at runtime; only to rebuild the Tailwind template |
 
-| Laravel | PHP | Status in 1.3.0 |
+| Laravel | PHP | Status |
 | --- | --- | --- |
 | 13 | 8.3, 8.4 | Supported, in CI |
 | 12 | 8.2, 8.3, 8.4 | Supported, in CI |
@@ -125,12 +132,21 @@ Open `http://your-app.test/admin` and sign in with **admin / admin**. Change the
 ### 3.1 Updating
 
 ```bash
-composer update super-admin-org/super-admin
-php artisan vendor:publish --tag=super-admin-assets --force
-php artisan view:clear
+composer update "super-admin-org/*"
+php artisan admin:upgrade
 ```
 
-The second command keeps the compiled CSS and JavaScript in `public/vendor/super-admin` in sync with the package; most "the page looks broken after update" reports are a missing re-publish.
+`admin:upgrade` publishes the new CSS and JavaScript to `public/vendor/super-admin`, runs the new migrations, clears the compiled views and rebuilds a cached route table. Most "the page looks broken after update" reports are a missing `admin:upgrade`.
+
+Menu items of new pages are not added by themselves. When you come from a version before 2.2.0, run these once:
+
+```bash
+php artisan admin:manual --menu    # Admin > Panel settings (2.1.0)
+php artisan admin:history --menu   # Admin > Change history (2.2.0)
+php artisan admin:redact-log       # Mask the passwords that older versions left in the operation log
+```
+
+`admin:redact-log` cannot be undone; add `--dry-run` to count the entries first. The user hierarchy stays off until you turn it on (section 6.9). See [Upgrading](upgrading.md) for every version.
 
 ### 3.2 Moving from laravel-admin or open-admin
 
@@ -160,6 +176,11 @@ All settings live in `config/admin.php`. After editing run `php artisan config:c
 | `upload.disk`, `upload.directory` | `admin`, `images` / `files` | Disk and sub-folders for uploads |
 | `database.*` | `admin_*` tables, built-in models | Connection, table and model names |
 | `operation_log.enable`, `allowed_methods`, `except`, `filter_input` | on, all methods, `admin/auth/logs*`, passwords | Request logging |
+| `sensitive_fields` | `[]` | Your own secret fields, masked in the operation log and the change history besides passwords, tokens and keys |
+| `history.enable`, `except`, `trash_disk`, `trash_directory` | `true` (`ADMIN_HISTORY`), `[]`, `local`, `admin-trash` | Change history (section 6.10) |
+| `hierarchy.enable`, `permissions`, `rows`, `users`, `root` | off after an update, on for new installs; `true`, `true`, `true`, `1` | User hierarchy (section 6.9). The switches on the Users list override it |
+| `two_factor.mode`, `panel`, `issuer`, `window`, `recovery_codes` | `optional`, `true`, –, 1, 8 | Two-factor login: `off`, `optional` or `required` |
+| `manual.enable`, `language`, `groups`, `hidden`, `panel` | `true`, `english`, both groups on, `[]`, `true` | User manual under each page (section 6.11). Admin > Panel settings overrides it |
 | `check_route_permission`, `check_menu_roles` | `true` | Enforce permissions on routes; hide menu items by role |
 | `default_avatar` | `/vendor/super-admin/super-admin/gfx/user.svg` | Avatar when none is uploaded |
 | `map_provider` | `openstreetmaps` | `openstreetmaps`, `google`, `tencent`, `yandex` for the map field |
@@ -175,7 +196,7 @@ All settings live in `config/admin.php`. After editing run `php artisan config:c
 | `extension_dir`, `extensions` | `app/Admin/Extensions`, `[]` | Extension scaffolding and settings |
 | `skin`, `layout` | — | Classic template only |
 
-Environment variables read by the config: `ADMIN_ROUTE_PREFIX`, `ADMIN_HTTPS` (force `https` URLs behind a TLS proxy).
+Environment variables read by the config: `ADMIN_ROUTE_PREFIX`, `ADMIN_HTTPS` (force `https` URLs behind a TLS proxy), `ADMIN_TWO_FACTOR` and `ADMIN_TWO_FACTOR_ISSUER`, `ADMIN_MANUAL` and `ADMIN_MANUAL_LANGUAGE`, `ADMIN_HISTORY`.
 
 ---
 
@@ -206,7 +227,9 @@ Clear the view cache after switching: `php artisan view:clear`.
 
 ### 6.1 Signing in and your account
 
-Sign in with your username and password. **Remember me** keeps you signed in on that browser. After five failed attempts the account is locked for 15 minutes. The user menu (top right) has **Setting** (change your name, avatar and password) and **Logout**.
+Sign in with your username and password. **Remember me** keeps you signed in on that browser. After five failed attempts the account is locked for 15 minutes. The user menu (top right) has **Setting** (change your name, avatar and password), **Two-factor login** and **Logout**.
+
+With two-factor login on, you also type a 6-digit code from an app on your phone. Keep the recovery codes in a safe place: they let you in when the phone is lost. An administrator can switch it off for the panel or require it for everyone.
 
 ### 6.2 Navigation
 
@@ -247,8 +270,10 @@ One row per field, with **Edit**, **Delete** and **List** in the header. Related
 ![Users](images/users-edit.png)
 
 - **Users**: create administrators, set a password, upload an avatar, assign roles and direct permissions.
-- **Roles**: a slug, a name and a set of permissions chosen in the dual list box.
-- **Permissions**: a name, a slug, the HTTP methods allowed and the route paths covered (`posts*` matches everything under posts; `/` is the dashboard). A user may do something if any of their roles, or their direct permissions, cover the route. The `administrator` role bypasses all checks.
+- **Roles**: a slug, a name, a level and a set of permissions chosen in the dual list box.
+- **Permissions**: a name, a slug, the HTTP methods allowed and the route paths covered (`/posts*` matches everything under posts; `/` is the dashboard). A user may do something if any of their roles, or their direct permissions, cover the route. The `administrator` role bypasses all checks.
+
+Administrators also choose the user's **Parent** in the user form. What the parent and the role levels do is explained in section 6.9.
 
 ![Roles](images/roles-edit.png)
 
@@ -258,9 +283,55 @@ One row per field, with **Edit**, **Delete** and **List** in the header. Related
 
 Drag items to reorder or nest them and press **Save**. The form on the right adds an item: parent, title, icon (a Font Awesome name such as `icon-file`), URI (relative to the admin prefix, or a full URL for an external link that opens in a new tab), roles and an optional permission.
 
+The switch on each item shows or hides it for everyone, with the items inside it. The page of a hidden item still opens by its address; use permissions to close it.
+
 ### 6.8 Operation log
 
-Every request made in the panel with user, method, path, IP address and input (passwords filtered). Filter by user, method or path; delete entries singly or in batch. Disable logging in the config if your policy requires it.
+Every request made in the panel with user, method, path, IP address and input. Passwords, two-factor secrets, tokens and keys are always masked. Filter by user, method or path; delete entries singly or in batch. Disable logging in the config if your policy requires it.
+
+The log shows who sent what. The values before and after a change are in the change history (section 6.10).
+
+### 6.9 User hierarchy
+
+![User hierarchy](images/journeys/hierarchy.png)
+
+From 2.2.0. Every user has a parent, and user 1 is at the top. Permissions and rows flow **up** to the parent, never down: a manager can do what the staff below them can do, and the staff gain nothing from the manager. The `administrator` role never flows up.
+
+Administrators open **Hierarchy settings** at the top of the Users list:
+
+| Switch | On |
+| --- | --- |
+| **User hierarchy** | The master switch. Off: the panel ignores the tree, the role levels and the other switches. |
+| **Inherit permissions** | A parent also has the permissions of the users below. |
+| **Inherit grid rows** | A parent also sees the rows of the users below, on pages whose rows have an owner (section 10.4). |
+| **Limit users page** | Users who are not administrators manage only themselves and the users below them. |
+
+The last three are defaults; the user form can set them to **Default**, **On** or **Off** for one user.
+
+The **Level** of a role decides who may manage whom. A higher number ranks higher, and `administrator` is always the highest. Users who are not administrators cannot create or change a user above their own level, or a role at or above it, and can give only roles below their level or roles they have themselves.
+
+After an update the hierarchy is off. Set the role levels and the parents first, then turn it on. Details: [User hierarchy](user-hierarchy.md).
+
+### 6.10 Change history
+
+![Change history](images/journeys/history.png)
+
+From 2.2.0, for administrators only. Every record that was created, changed or deleted in the panel, with the user, the time, the IP address and the values before and after. Open an entry to put the old values back:
+
+- **Roll back this change** restores this one record.
+- **Roll back the whole request** restores everything that was changed in the same request. Use it for a deleted user or role; only this brings back its roles and permissions.
+
+If a value changed again later, the page asks before it overwrites it. The rollback is recorded too, so it can be rolled back as well. Deleted uploads wait in a private trash folder.
+
+Passwords, two-factor secrets and tokens are never stored, so a rollback cannot restore them: a deleted user comes back with a random password, and you set a new one. Changes made outside the panel or with `DB::` are not recorded.
+
+Entries are kept forever, until someone runs `php artisan admin:history --prune=365`. Details: [Change history and rollback](change-history.md).
+
+### 6.11 User manuals and Panel settings
+
+![Panel settings](images/journeys/panel-settings.png)
+
+Each page has a short manual under its content, and the **?** button in the top bar opens it. **Admin > Panel settings** shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the **Super Admin pages** (the panel and its extensions) and the **Project pages** (your own application) have separate switches, so you can keep the manuals of your own pages and hide the rest.
 
 ---
 
@@ -686,7 +757,25 @@ $router->resource('posts', PostController::class)->middleware('admin.permission:
 $router->get('reports', 'ReportController@index')->middleware('admin.permission:check,reports.view');
 ```
 
-Permission paths support wildcards (`posts*`, `*`), method lists (GET, POST, ...), and the `administrator` role always passes. Menu items can be limited to roles and bound to a permission so the sidebar only shows what the user can open.
+Permission paths support wildcards (`/posts*`, `*`), method lists (GET, POST, ...), and the `administrator` role always passes. Menu items can be limited to roles and bound to a permission so the sidebar only shows what the user can open.
+
+With the user hierarchy on, `can()` includes the permissions inherited from the users below:
+
+```php
+Admin::hierarchy()->enabled();        // Is the hierarchy on?
+Admin::user()->parent;                // The user above
+Admin::user()->descendantIds();       // The ids of everyone below
+Admin::user()->isAncestorOf($other);  // Is $other below this user?
+```
+
+To limit the rows of a page to their owner and the users above, add an `admin_user_id` column to the table and the trait to the model:
+
+```php
+class Post extends Model
+{
+    use \SuperAdmin\Admin\Traits\OwnedByAdminUser;
+}
+```
 
 ---
 
@@ -788,6 +877,7 @@ The scaffold contains a service provider, routes, views, assets and an `Extensio
 | Command | Purpose |
 | --- | --- |
 | `admin:install` | Migrate, seed and scaffold `app/Admin` |
+| `admin:upgrade [--force] [--skip-assets] [--skip-migrations]` | Finish an update: assets, migrations, cached views and routes |
 | `admin:uninstall` | Remove tables and the `app/Admin` directory |
 | `admin:publish [--force]` | Publish config, assets, translations and migrations |
 | `admin:controller Model [--title=] [--name=] [--stub=] [--namespace=]` | Generate a CRUD controller (grid, form, show) for a model |
@@ -799,10 +889,17 @@ The scaffold contains a service provider, routes, views, assets and an `Extensio
 | `admin:permissions [--tables=]` | Generate permissions for tables/resources |
 | `admin:create-user` | Create an administrator interactively |
 | `admin:reset-password` | Reset an administrator's password |
+| `admin:two-factor` | Show or change the two-factor login mode, or reset a user who lost the phone |
+| `admin:hierarchy [--enable] [--disable] [--permissions=] [--rows=] [--users=]` | Show or change the user hierarchy switches |
+| `admin:history [--menu] [--prune=DAYS] [--force]` | Show the size of the change history, add its menu item, or delete old entries |
+| `admin:redact-log [--dry-run]` | Mask the secrets that older versions stored in the operation log (cannot be undone) |
+| `admin:manual [--show] [--hide] [--super-admin=] [--project=] [--language=] [--reset] [--menu]` | Show or change the user manual settings |
+| `admin:template` | Show or change the active template |
 | `admin:export-seed [ClassName]` | Dump users/roles/permissions/menu as a seeder class |
 | `admin:import [extension]` | Import an extension's seed data (menu items, permissions) |
 | `admin:extend vendor/name [--namespace=]` | Scaffold an extension |
 | `admin:minify [--clear]` | Concatenate and minify the panel's CSS/JS (or remove the bundle) |
+| `admin:lint-views paths` | Find classes in views that neither template styles |
 | `admin:config [path]` | Print the effective configuration (or one key) |
 | `admin:dev-links` | Symlink package assets for package development |
 | `admin` | Show version and help |
@@ -834,13 +931,15 @@ Found by running both templates in a browser and by getting the package's test s
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| No styling or empty icon boxes | Assets not published or stale | `php artisan vendor:publish --tag=super-admin-assets --force`, hard refresh |
+| No styling or empty icon boxes | Assets not published or stale | `php artisan admin:upgrade`, hard refresh |
 | *Disk [admin] not configured* | Missing disk | Add it to `config/filesystems.php` (section 3) |
 | Uploaded images do not show | Disk `url` or `APP_URL` wrong | Match `APP_URL` to the address in the browser |
 | 500 after login: *member function get() on array* | Package older than 1.3.0 with JSON sessions | Update |
 | Template change not visible | Cached views/config | `php artisan view:clear && php artisan config:clear` |
 | Every page says *Unauthorized* | User lacks a matching permission | Grant it on the Permissions page, or set `check_route_permission` to `false` while debugging |
 | Menu item missing for a user | Role or permission restriction on the item | Edit the item, or set `check_menu_roles` to `false` |
+| Change history or Panel settings missing in the menu after an update | The menu item is not added by itself | `php artisan admin:history --menu`, `php artisan admin:manual --menu` |
+| A user cannot give a role to someone | The role is not below their own level | Set the **Level** of the roles (section 6.9) |
 | *Too many login attempts* | Throttle (5 attempts / 15 min) | Wait or change `auth.throttle_*` |
 | Mixed content behind HTTPS proxy | `http` URLs generated | `ADMIN_HTTPS=true` |
 | Some grid columns missing | Column selector preference in the browser | Open the selector and press **All** |
@@ -855,7 +954,7 @@ Logs: admin actions on the Operation log page; PHP errors in `storage/logs/larav
 
 What a maintainer would tackle next, in the order of value for users:
 
-1. **Track the test suite in git.** `tests/` is in `.gitignore`; 819 tests exist on disk but not in the repository, so CI cannot run them and contributors cannot see them. Remove that line and commit the suite.
+1. **Track the test suite in git.** `tests/` is in `.gitignore`; over 1,000 tests exist on disk but not in the repository, so CI cannot run them and contributors cannot see them. Remove that line and commit the suite.
 2. **Drop Laravel 8 and 9 again when their share falls**, so the package can use PHP 8.2+ features; until then keep the CI matrix running on PHP 8.0 and 8.1.
 3. **Dark mode for Tailwind Light.** The CSS already uses tokens (`--sa-*`); add a `data-theme="dark"` palette and a toggle in the header.
 4. **Streamed exports without `exit`.** `CsvExporter` and `ExcelExporter` still call `exit` after sending; return `StreamedResponse` objects instead so middleware and tests run cleanly.
@@ -863,7 +962,7 @@ What a maintainer would tackle next, in the order of value for users:
 6. **Accessibility pass** on the Tailwind template: focus rings, `aria-*` on dropdowns/modals, keyboard navigation for the menu tree.
 7. **Media manager in core** or as a first-class extension install step; the demo and tutorials need it.
 8. **API resources / JSON mode** for grids (`?format=json`) so the same controllers can feed mobile or SPA front ends.
-9. **Two-factor authentication** for administrators and session management (log out other devices).
+9. **Session management**: see and log out other devices.
 10. **Typed PHP cleanup**: the IDE reports many docblocks that disagree with declared types; adding native types in `Form`, `Grid` and `Field` would make static analysis (PHPStan level 5) pass.
 11. **Demo site and screenshots automation**: the Playwright flow used for this manual (login, crawl, interaction checks) can run in CI to catch template regressions.
 12. **Bangla documentation parity**: the docs site has Bangla pages; keep them in sync with this manual.
@@ -875,5 +974,5 @@ What a maintainer would tackle next, in the order of value for users:
 - Repository: https://github.com/super-admin-org/super-admin
 - Packagist: https://packagist.org/packages/super-admin-org/super-admin
 - Issues: https://github.com/super-admin-org/super-admin/issues
-- Reference pages: [installation](installation.md), [configuration](configuration.md), [templates](templates.md), [grid](model-grid.md), [form fields](model-form-fields.md), [permissions](permissions.md), [widgets](widgets.md), [commands](commands.md), [extensions](extensions.md)
+- Reference pages: [installation](installation.md), [configuration](configuration.md), [templates](templates.md), [grid](model-grid.md), [form fields](model-form-fields.md), [permissions](permissions.md), [user hierarchy](user-hierarchy.md), [change history](change-history.md), [upgrading](upgrading.md), [widgets](widgets.md), [commands](commands.md), [extensions](extensions.md)
 - Video and promotion guide: [video-tutorial-guide.md](video-tutorial-guide.md)

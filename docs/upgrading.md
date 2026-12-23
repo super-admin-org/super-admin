@@ -52,6 +52,7 @@ Updating never changes your menu. The default menu items are created only once, 
 |------|------------------|---------|
 | **Templates** | Sidebar, under **Admin** | `php artisan admin:template --menu` |
 | **Panel settings** | Sidebar, under **Admin** | `php artisan admin:manual --menu` |
+| **Change history** | Sidebar, under **Admin** | `php artisan admin:history --menu` |
 | **Two-factor** | User menu (top right), not the sidebar | None needed |
 | Extension pages | Sidebar | `php artisan admin:import <extension>` |
 
@@ -71,6 +72,14 @@ php artisan admin:manual --menu
 
 It adds the **Panel settings** item (URI `auth/panel`, icon `icon-sliders-h`) under the same parent as the **Menu** item, and `/auth/panel` to the HTTP path of the **Auth management** permission. On this page you choose the language of the user manuals and hide them everywhere or on single pages. Available from 2.1.0.
 
+### Change history
+
+```bash
+php artisan admin:history --menu
+```
+
+It adds the **Change history** item (URI `auth/history`, icon `icon-undo`) under the same parent as the **Menu** item. Only administrators can open the page, so it needs no permission. Available from 2.2.0.
+
 ### Extensions
 
 ```bash
@@ -88,7 +97,7 @@ Two-factor needs no menu item. Each user opens it from the user menu at the top 
 ### Safe on every deployment
 
 ```bash
-php artisan admin:upgrade --force && php artisan admin:template --menu && php artisan admin:manual --menu
+php artisan admin:upgrade --force && php artisan admin:template --menu && php artisan admin:manual --menu && php artisan admin:history --menu
 ```
 
 `--force` runs the migrations in production without asking, so back up the database first. To run all of them after every `composer update`, put them in the `post-update-cmd` scripts of your application's `composer.json`:
@@ -99,7 +108,8 @@ php artisan admin:upgrade --force && php artisan admin:template --menu && php ar
         "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
         "@php artisan admin:upgrade --no-interaction",
         "@php artisan admin:template --menu",
-        "@php artisan admin:manual --menu"
+        "@php artisan admin:manual --menu",
+        "@php artisan admin:history --menu"
     ]
 }
 ```
@@ -113,6 +123,22 @@ Reload the admin page afterwards to see the new sidebar items.
 3. In **Admin > Permission**, edit **Auth management** and add `/auth/templates` on a new line of the HTTP path.
 
 For **Panel settings**, do the same with Title **Panel settings**, Icon `icon-sliders-h`, URI `auth/panel` and the path `/auth/panel`.
+
+For **Change history**, use Icon `icon-undo` and URI `auth/history`. It needs no permission.
+
+## Upgrading to 2.2
+
+2.2 has no breaking changes. Run `php artisan admin:upgrade`: it creates the change history table and adds the hierarchy columns to the users and roles tables. Then:
+
+1. **Clean the operation log.** Earlier versions stored `password_confirmation` in it as plain text. `php artisan admin:redact-log --dry-run` counts the entries that hold a secret, and `php artisan admin:redact-log` masks them. This cannot be undone.
+2. **Add the menu item:** `php artisan admin:history --menu`. The [change history](https://super-admin.org/laravel/change-history/) records from the update on; to record nothing, copy the `history` section into `config/admin.php` and set `enable` to `false`.
+3. **The user hierarchy stays off** until you turn it on in **Admin > Users**. Set the role levels first: see [User Hierarchy](https://super-admin.org/laravel/user-hierarchy/).
+
+These things behave differently after the update:
+
+- The password field is empty when you edit a user. Leave it empty to keep the current password. A user controller of your own keeps working, but it still puts the stored password hash in the page: copy the password fields and the `saving` callback from the package's `UserController`.
+- Typed passwords are not filled in again after a validation error.
+- Uploads deleted in the panel move to `admin-trash` on the `local` disk instead of being deleted. `php artisan admin:history --prune=DAYS` empties it, or set `history.trash_disk` to `null`.
 
 ## Upgrading to 2.1
 

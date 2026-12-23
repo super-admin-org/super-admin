@@ -4,6 +4,7 @@ namespace SuperAdmin\Admin\Auth\Database;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Traits\DefaultDatetimeFormat;
 
 class Role extends Model
@@ -87,10 +88,20 @@ class Role extends Model
     {
         parent::boot();
 
-        static::deleting(function ($model) {
-            $model->administrators()->detach();
+        static::saving(function ($model) {
+            Admin::hierarchy()->guardRole($model);
+        });
 
-            $model->permissions()->detach();
+        static::saved(function () {
+            Admin::hierarchy()->flush();
+        });
+
+        static::deleting(function ($model) {
+            Admin::hierarchy()->guardRole($model);
+
+            Admin::history()->syncRelation($model, 'administrators', []);
+
+            Admin::history()->syncRelation($model, 'permissions', []);
         });
     }
 }

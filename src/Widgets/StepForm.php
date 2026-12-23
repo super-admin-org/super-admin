@@ -4,6 +4,7 @@ namespace SuperAdmin\Admin\Widgets;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use SuperAdmin\Admin\Auth\SensitiveData;
 
 class StepForm extends Form
 {
@@ -40,7 +41,7 @@ class StepForm extends Form
 
     protected function prev()
     {
-        return back()->withInput();
+        return back()->withInput(SensitiveData::strip((array) request()->input()));
     }
 
     /**

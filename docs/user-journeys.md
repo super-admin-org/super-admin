@@ -15,7 +15,7 @@ This guide shows, with pictures, what you see when you sign in to a Super Admin 
 | In the project team (install, test accounts, updates, deployment) | Section 12 and the README, CHANGELOG and docs/user-manual files |
 | Looking for an answer to a specific question | Sections 13 and 14 |
 
-Version 1.0 · 14 October 2026 · Screens from the local demo copy of the panel (Super Admin 1.3.0, Tailwind Light template, demo "Posts" resource)
+Version 1.1 · 24 December 2026 · Screens from the local demo copy of the panel (Super Admin 1.3.0 and 2.2.0, Tailwind Light template, demo "Posts" resource)
 
 ---
 
@@ -37,7 +37,7 @@ The panel is a set of pages, one per thing you manage (posts, products, users…
 
 | Your role | Menu you see | What you may do |
 | --- | --- | --- |
-| **administrator** (built in) | Everything, including **Admin → Users, Roles, Permission, Menu, Operation log** | Everything; no permission check applies |
+| **administrator** (built in) | Everything, including **Admin → Users, Roles, Permission, Menu, Operation log, Templates, Panel settings, Change history** | Everything; no permission check applies |
 | A role made by your administrator, for example *Editor* | The dashboard and the resources its permissions cover (for example **Posts**) | What the permission paths and HTTP methods allow (section 10) |
 | A role with GET-only permissions | The same pages | Open lists and detail pages; **New**, **Edit**, **Delete** are refused |
 | No role, no permission | The dashboard | Every other page shows *Permission denied* |
@@ -241,7 +241,7 @@ File and image fields show what is stored and let you replace or remove it:
 
 Deleting a single row works the same way: **Delete** in the row's actions asks *Are you sure to delete this item?* and removes it after **OK**.
 
-> **Remember:** Deleting is final unless the developer enabled soft deletes for that resource. The operation log keeps a record of who deleted what (section 10.5).
+> **Remember:** You cannot undo a delete yourself. From 2.2.0 an administrator can bring the record back from the change history (section 10.9).
 
 ## 9. The detail page
 
@@ -259,14 +259,14 @@ Deleting a single row works the same way: **Delete** in the row's actions asks *
 
 ## 10. For administrators
 
-This section is for the **administrator** role (and anyone with the *Auth management* permission). Your extra pages sit under **Admin** in the menu: Users, Roles, Permission, Menu and Operation log. They are ordinary list pages (section 5) with the forms described below.
+This section is for the **administrator** role (and anyone with the *Auth management* permission). Your extra pages sit under **Admin** in the menu: Users, Roles, Permission, Menu, Operation log, Templates, Panel settings and Change history. Most are ordinary list pages (section 5) with the forms described below. **Change history** and the hierarchy settings are for the administrator role only.
 
 **Your first editor in four steps**
 
 1. Open **Admin → Permission → New** and create what the editor may do: slug `posts-manage`, name *Manage posts*, HTTP path `/` on the first line and `/posts*` on the second (the dashboard and everything under posts). Leave HTTP method empty for all methods, or pick GET only for a read-only role.
 2. Open **Admin → Roles → New**: slug `editor`, name *Editor*, move *Manage posts* to the selected list, **Submit**.
 3. Open **Admin → Users → New**: username, name, password twice, role *Editor*, **Submit**.
-4. Sign out, sign in as the new user: the menu shows only Dashboard and Posts, and any other address answers *Permission denied* (last picture of this section).
+4. Sign out, sign in as the new user: the menu shows only Dashboard and Posts, and any other address answers *Permission denied* (section 10.7).
 
 ### 10.1 Users
 
@@ -280,9 +280,15 @@ This section is for the **administrator** role (and anyone with the *Auth manage
 | 2 | **Name** – shown in the top bar and in the operation log. |
 | 3 | **Avatar** – optional picture; without one the default avatar is used. |
 | 4 | **Password** – at least the length set by the developer (6 characters by default). |
-| 5 | **Password confirmation** – the same again. On an edit form, leave both unchanged to keep the current password. |
+| 5 | **Password confirmation** – the same again. On an edit form, leave both empty to keep the current password. |
 | 6 | **Roles** – one or more roles. Permissions come from the roles. |
 | 7 | **Permissions** – extra permissions given to this user directly, on top of the roles. |
+| 8 | **Parent** – the user above this one. New users are placed under user 1. Section 10.8 explains what the parent gains. |
+| 9 | **Inherit permissions** – does this user also get the permissions of the users below? *Default* follows the switch on the Users list. |
+| 10 | **Inherit grid rows** – does this user also see the rows of the users below? |
+| 11 | **Limit users page** – does this user manage only themselves and the users below? |
+
+Only administrators see 9 – 11. They also see, on the edit form, which permissions the user inherits and from whom.
 
 ### 10.2 Roles
 
@@ -294,9 +300,10 @@ This section is for the **administrator** role (and anyone with the *Auth manage
 | --- | --- |
 | 1 | **Slug** – the technical name, lowercase, no spaces (`editor`). Code and menu items refer to it. |
 | 2 | **Name** – what people see (*Editor*). |
-| 3 | **Available** – every permission that exists. The search box filters the list. |
-| 4 | **Move buttons** – `>` moves the highlighted permission to the right, `»` moves all; `<` and `«` take them back. |
-| 5 | **Selected** – the permissions of this role. |
+| 3 | **Level** – a higher number ranks higher. Nobody manages users above their own level. *Administrator* is always the highest. Used only while the user hierarchy is on (section 10.8). |
+| 4 | **Available** – every permission that exists. The search box filters the list. |
+| 5 | **Move buttons** – `>` moves the highlighted permission to the right, `»` moves all; `<` and `«` take them back. |
+| 6 | **Selected** – the permissions of this role. |
 
 ### 10.3 Permissions
 
@@ -340,6 +347,8 @@ This section is for the **administrator** role (and anyone with the *Auth manage
 
 > **Tip:** A menu item only shows the page; the permission decides whether the page opens. Give the role both, or the user gets *Permission denied* after clicking.
 
+> **Tip:** From 2.1.0 each item in the tree also has a switch that shows or hides it for everyone, with the items inside it. The picture is from an older version.
+
 ### 10.5 Operation log
 
 ![The operation log](images/journeys/logs.png)
@@ -351,10 +360,10 @@ This section is for the **administrator** role (and anyone with the *Auth manage
 | 1 | **Filter** – by user, method, path or IP; the filter fields open under the toolbar. |
 | 2 | **User** – who made the request. |
 | 3 | **Path** – the page or action, for example `admin/posts/3/edit`. |
-| 4 | **Input** – what was sent, as JSON. Passwords and tokens are replaced by stars. |
+| 4 | **Input** – what was sent, as JSON. Passwords, two-factor secrets, tokens and keys are always masked. |
 | 5 | **Delete** – removes one entry; tick rows and use the batch menu to clear many. |
 
-Every request to the panel is logged, including page views, unless the developer excluded a path. The log can be switched off in the configuration.
+Every request to the panel is logged, including page views, unless the developer excluded a path. The log can be switched off in the configuration. To see the values before and after a change, open the change history (section 10.9).
 
 ### 10.6 Your own account
 
@@ -381,6 +390,76 @@ Every request to the panel is logged, including page views, unless the developer
 | 1 | **Menu** – only Dashboard and Posts: the Admin group is hidden because the role has no permission for `/auth/*`. |
 | 2 | **Permission denied** – the answer to any page outside the role's paths. Nothing was changed. |
 | 3 | **User menu** – Setting and Logout are always available. |
+
+### 10.8 User hierarchy
+
+![The hierarchy settings](images/journeys/hierarchy.png)
+
+*Admin → Users → Hierarchy settings*
+
+From 2.2.0. Users form a tree. Permissions and rows flow **up** to the parent, never down. In the picture, *North manager* can do everything that *Sales lead* and *Trainee* can do; *Trainee* gains nothing from the users above, and *South manager* gains nothing from the north.
+
+| # | What it is |
+| --- | --- |
+| 1 | **User hierarchy** – the master switch. Off: the panel ignores the tree, the role levels and the other switches. |
+| 2 | **Inherit permissions** – a parent also has the permissions of the users below. The administrator role never flows up. |
+| 3 | **Inherit grid rows** – a parent also sees the rows of the users below, on the pages that the developer gave an owner (section 11). |
+| 4 | **Limit users page** – users who are not administrators manage only themselves and the users below them. |
+| 5 | **Save** – 2 to 4 are defaults for everyone; the user form can change them for one user. |
+| 6 | **User tree** – who is under whom. Click a name to edit the user and choose another parent; everyone below moves along. |
+
+**Turn it on after an update**
+
+1. **Admin → Roles**: give each role a **Level**, for example *Manager* 50 and *Staff* 10. All roles start at 0.
+2. **Admin → Users**: edit the users and choose their **Parent**.
+3. **Admin → Users → Hierarchy settings**: set **User hierarchy** to **On** and press **Save**.
+
+New installs have it on from the start.
+
+**Who may manage whom.** Users who are not administrators cannot create or change a user above their own level, or a role at or above it. They can give only the roles below their level or the roles they have themselves, and they cannot change their own roles. The forms offer only what is allowed.
+
+> **Remember:** When you delete a user, the users below move one level up. The user at the top cannot be deleted while the hierarchy is on.
+
+### 10.9 Change history
+
+![One entry of the change history](images/journeys/history.png)
+
+*Admin → Change history → one entry*
+
+From 2.2.0. The list shows every record that was created, changed or deleted in the panel, with the user and the time. Open an entry to see the values and to put them back. Only the administrator role can open this page.
+
+| # | What it is |
+| --- | --- |
+| 1 | **What happened** – created, changed or deleted, and which record. The line below shows when, who, the IP address and the page. |
+| 2 | **Before and after** – one row per field that changed. |
+| 3 | **Roll back this change** – puts the old values of this one record back. |
+| 4 | **Changed in the same request** – the other records that were changed by the same click, here the user's roles. |
+| 5 | **Roll back the whole request** – puts all of them back. Use this for a deleted user or role; only this brings back its roles and permissions. |
+
+If a value changed again later, the page lists it and asks before it overwrites it. A rollback is recorded too, so you can undo it the same way.
+
+> **Remember:** Passwords, two-factor secrets and tokens are never kept in the history; the entry shows only that they changed. A deleted user comes back with a random password, so set a new one.
+
+> **Remember:** Changes made outside the panel, for example by the website or directly in the database, are not in the history.
+
+### 10.10 User manuals and Panel settings
+
+![The panel settings](images/journeys/panel-settings.png)
+
+*Admin → Panel settings*
+
+Every page has a short manual under its content; the **?** button in the top bar opens it. On this page you choose which manuals are shown, for every user.
+
+| # | What it is |
+| --- | --- |
+| 1 | **Manuals** – show or hide all manuals. |
+| 2 | **Language** – English, Bangla or both. |
+| 3 | **Super Admin pages** and **Project pages** – show or hide the manuals of the panel (and its extensions) and those of your own application separately. From 2.2.0. |
+| 4 | **Pages without a manual** – tick single pages that show none. |
+| 5 | **Save** – applies to every user at once. |
+| 6 | **Other settings** – the template of the panel and two-factor login. |
+
+> **Tip:** Your staff know the panel but not your application? Hide the Super Admin pages and keep the project pages.
 
 ## 11. For developers
 
@@ -501,9 +580,11 @@ class Archive extends BatchAction
 }
 ```
 
-**Testing what you built.** The panel's own test style is BrowserKit with Pest: sign in with `$this->be(Administrator::first(), 'admin')`, then `$this->visit('admin/posts')->see('Posts')`, `->submitForm('Submit', ['title' => 'Hello'])->seePageIs('admin/posts')`. The package's suite (819 tests) is a catalogue of examples: `vendor/super-admin-org/super-admin/tests/Feature`.
+**Testing what you built.** The panel's own test style is BrowserKit with Pest: sign in with `$this->be(Administrator::first(), 'admin')`, then `$this->visit('admin/posts')->see('Posts')`, `->submitForm('Submit', ['title' => 'Hello'])->seePageIs('admin/posts')`. The package's suite (over 1,000 tests) is a catalogue of examples: `vendor/super-admin-org/super-admin/tests/Feature`.
 
 > **Tip:** Keep the generated structure: one controller per resource, routes in `app/Admin/routes.php`, assets and navbar in `app/Admin/bootstrap.php`. Everything in this guide assumes it, and so does `php artisan admin:*`.
+
+> **Tip:** Should users see only their own rows, and managers also the rows of their team? Add an `admin_user_id` column to the table and `use OwnedByAdminUser;` to the model. It works while the user hierarchy is on (section 10.8); [User hierarchy](https://super-admin.org/laravel/user-hierarchy/) shows the code.
 
 > **Remember:** Permission paths are matched against the route, so a resource registered as `posts` is protected by `/posts*`. Name routes consistently and the permissions stay simple.
 
@@ -513,7 +594,9 @@ class Archive extends BatchAction
 
 **Test accounts.** The installer creates one user, `admin` (role *administrator*). For acceptance tests create one user per role as in section 10 (the demo used `editor1` with the *Editor* role) and keep the list in your test plan. Never test with the administrator account only: it skips every permission check.
 
-**Update.** `composer update super-admin-org/super-admin`, then `php artisan vendor:publish --tag=super-admin-assets --force` and `php artisan view:clear`. Skipping the second command is the usual cause of a broken-looking panel after an update.
+**Update.** `composer update "super-admin-org/*"`, then `php artisan admin:upgrade`, which publishes the assets, runs the migrations and clears the view cache. Skipping the second command is the usual cause of a broken-looking panel after an update.
+
+**Once, when you come from a version before 2.2.0.** `php artisan admin:manual --menu` and `php artisan admin:history --menu` add the new menu items. `php artisan admin:redact-log` masks the passwords that older versions left in the operation log; it cannot be undone, so look first with `--dry-run`. Also change those passwords if other people could read the log. The user hierarchy stays off until you turn it on (section 10.8).
 
 **Deployment checklist.**
 
@@ -522,10 +605,12 @@ class Archive extends BatchAction
 - [ ] The `admin` disk points to a writable folder that the web server serves (`public/uploads`).
 - [ ] `php artisan config:cache` and `view:cache` after the deploy; `view:clear` after a template switch.
 - [ ] The default password is changed and `auth.throttle_logins` is on.
-- [ ] Operation log enabled (or deliberately disabled in `config/admin.php`).
+- [ ] Operation log and change history enabled (or deliberately disabled in `config/admin.php`).
+- [ ] `history.trash_disk` is a private disk, so deleted uploads are not reachable from the web.
+- [ ] With the user hierarchy on: every role has a level and every user the right parent.
 - [ ] Assets published (`public/vendor/super-admin` exists and is current).
 
-**Test report for this guide.** Every journey in sections 3 – 10 was run in a browser against the demo copy (Laravel 13, PHP 8.3, SQLite, Tailwind Light template) with an automated script, and the package's suite (819 tests) passed. Two defects found while writing were fixed in the package:
+**Test report for this guide.** Every journey in sections 3 – 10 was run in a browser against the demo copy (Laravel 13, PHP 8.3, SQLite, Tailwind Light template) with an automated script, and the package's suite (819 tests) passed. The pictures of sections 10.1, 10.2 and 10.8 – 10.10 were taken with 2.2.0 on Laravel 12. Two defects found while writing were fixed in the package:
 
 | Found in | Symptom | Fix |
 | --- | --- | --- |
@@ -547,9 +632,13 @@ Both are in the CHANGELOG for 1.3.0.
 | The new menu item does not open. | Give the role a permission for the item's path, or bind the item to a permission that the role has. |
 | I cannot delete a record. | Your role may not have DELETE in its permission's HTTP methods, or the record is protected by the developer's code (a toast says why). |
 | Uploaded images do not show. | The `admin` disk or `APP_URL` is wrong (project team, section 12). |
-| The panel looks unstyled after an update. | Assets not republished (section 12, *Update*). |
+| The panel looks unstyled after an update. | `php artisan admin:upgrade` was not run (section 12, *Update*). |
 | Can I use the panel on a phone? | Yes; the sidebar slides in from the menu button, tables scroll sideways, forms stack. |
-| Where is the audit trail? | **Admin → Operation log** (section 10.5). |
+| Where is the audit trail? | **Admin → Operation log** for who opened or sent what (section 10.5), **Admin → Change history** for the values before and after (section 10.9). |
+| Someone changed or deleted a record by mistake. | An administrator opens **Admin → Change history**, finds the entry and rolls it back (section 10.9). |
+| A manager cannot open a page that their staff can open. | **User hierarchy** or **Inherit permissions** is off, or the staff member has another parent (section 10.8). |
+| I cannot give someone a role. | You can give only roles below your own level, or roles you have yourself (section 10.8). |
+| How do I hide the manual under the pages? | **Admin → Panel settings** (section 10.10). |
 
 ## 14. Tips collected
 
@@ -565,6 +654,8 @@ Both are in the CHANGELOG for 1.3.0.
 
 > **Remember:** Permission paths start with a slash and may end with `*`; `GET:` in front limits them to reading.
 
-> **Remember:** Deletions are final unless the developer enabled soft deletes; the operation log keeps who and when, not the data.
+> **Remember:** Only an administrator can bring a deleted record back, from the change history. It covers what was deleted in the panel from 2.2.0 on.
 
-> **Remember:** After an update, republish the assets and clear the view cache; after a template switch, clear the view cache.
+> **Remember:** Permissions and rows flow up to the parent, never down.
+
+> **Remember:** After an update, run `php artisan admin:upgrade`; after a template switch, clear the view cache.

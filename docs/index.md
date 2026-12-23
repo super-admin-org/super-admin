@@ -45,6 +45,8 @@ Super Admin is an administrative interface builder for Laravel. It helps you bui
 
 - [Model Tree](model-tree.md) - Hierarchical/nested data structures
 - [Permissions](permissions.md) - RBAC, roles, and access control
+- [User Hierarchy](user-hierarchy.md) - Parent and child users, inherited permissions and rows, role levels
+- [Change History](change-history.md) - Audit of every changed record, and rollback
 - [Widgets](widgets.md) - Box, Tab, Table, InfoBox, and more
 - [Console Commands](commands.md) - Artisan commands reference
 - [CSS/JavaScript](frontend.md) - Custom assets and theming

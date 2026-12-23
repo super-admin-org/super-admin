@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Tree;
 
 trait ModelTree
@@ -281,7 +282,12 @@ trait ModelTree
      */
     public function delete()
     {
-        $this->where($this->parentColumn, $this->getKey())->delete();
+        $children = $this->where($this->parentColumn, $this->getKey());
+
+        // A bulk delete fires no model events, so the branches are recorded here.
+        Admin::history()->recordDeleted(clone $children);
+
+        $children->delete();
 
         return parent::delete();
     }

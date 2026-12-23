@@ -75,6 +75,8 @@ The system requires **9 tables**. All table names are configurable via a config 
 | `name`           | VARCHAR(255) | not null           | Display name                         |
 | `avatar`         | VARCHAR(255) | nullable           | Avatar image path or URL             |
 | `remember_token` | VARCHAR(100) | nullable           | Session "remember me" token          |
+| `parent_id`      | BIGINT       | nullable, indexed  | The user above; null for the top user (from 2.2.0) |
+| `inherit_permissions`, `inherit_rows`, `limit_users` | BOOLEAN | nullable | Hierarchy switches of this user; null follows the default (from 2.2.0) |
 | `created_at`     | TIMESTAMP    |                    |                                      |
 | `updated_at`     | TIMESTAMP    |                    |                                      |
 
@@ -85,6 +87,7 @@ The system requires **9 tables**. All table names are configurable via a config 
 | `id`         | INT (PK)    | auto-increment   | Primary key                                  |
 | `name`       | VARCHAR(50) | unique, not null | Human-readable name (e.g., "Editor")         |
 | `slug`       | VARCHAR(50) | unique, not null | Machine-readable key (e.g., "editor")        |
+| `level`      | INT         | default 0        | Rank; a higher number ranks higher (from 2.2.0) |
 | `created_at` | TIMESTAMP   |                  |                                              |
 | `updated_at` | TIMESTAMP   |                  |                                              |
 

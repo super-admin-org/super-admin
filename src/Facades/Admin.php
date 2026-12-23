@@ -31,6 +31,8 @@ use Illuminate\Support\Facades\Facade;
  * @method static \SuperAdmin\Admin\Template\TemplateManager template()
  * @method static \SuperAdmin\Admin\Auth\TwoFactor\TwoFactor twoFactor()
  * @method static \SuperAdmin\Admin\Upgrade upgrade()
+ * @method static \SuperAdmin\Admin\History\ChangeHistory history()
+ * @method static \SuperAdmin\Admin\Auth\Hierarchy hierarchy()
  *
  * @see \SuperAdmin\Admin\Admin
  */

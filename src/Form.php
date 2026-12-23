@@ -20,7 +20,9 @@ use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
 use Spatie\EloquentSortable\Sortable;
+use SuperAdmin\Admin\Auth\SensitiveData;
 use SuperAdmin\Admin\Exception\Handler;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Form\Builder;
 use SuperAdmin\Admin\Form\Concerns\HandleCascadeFields;
 use SuperAdmin\Admin\Form\Concerns\HasFields;
@@ -393,7 +395,7 @@ class Form implements Renderable
             ]);
         }
 
-        return back()->withInput()->withErrors($message);
+        return back()->withInput(SensitiveData::strip((array) request()->input()))->withErrors($message);
     }
 
     /**
@@ -542,7 +544,7 @@ class Form implements Renderable
         // Handle validation errors.
         if ($validationMessages = $this->validationMessages($data)) {
             if (! $isEditable) {
-                return back()->withInput()->withErrors($validationMessages);
+                return back()->withInput(SensitiveData::strip((array) request()->input()))->withErrors($validationMessages);
             }
 
             return response()->json(['errors' => Arr::dot($validationMessages->getMessages())], 422);
@@ -743,7 +745,7 @@ class Form implements Renderable
                 case $relation instanceof Relations\BelongsToMany:
                 case $relation instanceof Relations\MorphToMany:
                     if (isset($prepared[$name])) {
-                        $relation->sync($prepared[$name]);
+                        Admin::history()->syncRelation($this->model, $name, $prepared[$name]);
                     }
                     break;
                 case $relation instanceof Relations\HasOne:

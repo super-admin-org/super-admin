@@ -9,6 +9,8 @@ use SuperAdmin\Admin\Show;
 
 class PermissionController extends AdminController
 {
+    use Concerns\ChecksHierarchy;
+
     /**
      * {@inheritdoc}
      */
@@ -110,6 +112,11 @@ class PermissionController extends AdminController
         $show->field('updated_at', trans('admin.updated_at'));
 
         return $show;
+    }
+
+    public function update($id)
+    {
+        return $this->withHierarchyErrors('slug', fn () => $this->getForm()->update($id));
     }
 
     /**

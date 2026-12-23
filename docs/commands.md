@@ -74,6 +74,10 @@ php artisan admin:manual
 php artisan admin:manual --show
 php artisan admin:manual --hide
 
+# Only the panel's own pages and extensions, or only the pages of your application
+php artisan admin:manual --super-admin=hide
+php artisan admin:manual --project=show
+
 # Language: english, bangla or both
 php artisan admin:manual --language=both
 
@@ -83,6 +87,37 @@ php artisan admin:manual --reset
 # Add Admin > Panel settings to the menu of an existing installation
 php artisan admin:manual --menu
 ```
+
+## User Hierarchy
+
+```bash
+# Show the switches, or change them
+php artisan admin:hierarchy
+php artisan admin:hierarchy --enable
+php artisan admin:hierarchy --disable
+php artisan admin:hierarchy --permissions=on --rows=off --users=on
+```
+
+See [User Hierarchy](user-hierarchy.md).
+
+## Change History and Operation Log
+
+```bash
+# Show the size of the history
+php artisan admin:history
+
+# Delete the entries older than a year, with their deleted uploads (--force does not ask)
+php artisan admin:history --prune=365
+
+# Add Admin > Change history to the menu of an existing installation
+php artisan admin:history --menu
+
+# Mask the passwords and tokens that older versions wrote to the operation log
+php artisan admin:redact-log --dry-run
+php artisan admin:redact-log
+```
+
+See [Change History and Rollback](change-history.md).
 
 ## Permission Management
 

@@ -2,12 +2,60 @@
 
 namespace SuperAdmin\Admin\Controllers;
 
+use Illuminate\Validation\ValidationException;
+use SuperAdmin\Admin\Auth\Permission;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Form;
 use SuperAdmin\Admin\Grid;
+use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Show;
 
 class RoleController extends AdminController
 {
+    use Concerns\ChecksHierarchy;
+
+    public function edit($id, Content $content)
+    {
+        $this->authorizeRoles($id);
+
+        return parent::edit($id, $content);
+    }
+
+    public function update($id)
+    {
+        $this->authorizeRoles($id);
+
+        return $this->withHierarchyErrors('slug', fn () => $this->getForm()->update($id));
+    }
+
+    public function store()
+    {
+        return $this->withHierarchyErrors('slug', fn () => $this->getForm()->store());
+    }
+
+    public function destroy($id)
+    {
+        $this->authorizeRoles($id);
+
+        return $this->getForm()->destroy($id);
+    }
+
+    /**
+     * Stop when a role is not below the level of the signed-in user.
+     *
+     * @param  int|string  $ids
+     */
+    protected function authorizeRoles($ids): void
+    {
+        $roleModel = config('admin.database.roles_model');
+
+        foreach ($roleModel::query()->whereKey(array_filter(explode(',', (string) $ids)))->get() as $role) {
+            if (! Admin::hierarchy()->canManageRole($role)) {
+                Permission::error();
+            }
+        }
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -31,6 +79,12 @@ class RoleController extends AdminController
         $grid->column('slug', trans('admin.slug'));
         $grid->column('name', trans('admin.name'));
 
+        if (Admin::hierarchy()->canStore()) {
+            $grid->column('level', admin_text('hierarchy.level'))->display(function ($level) {
+                return $this->slug === 'administrator' ? e(admin_text('hierarchy.highest')) : (int) $level;
+            });
+        }
+
         $grid->column('permissions', trans('admin.permission'))->pluck('name')->label();
 
         $grid->column('created_at', trans('admin.created_at'));
@@ -39,6 +93,11 @@ class RoleController extends AdminController
         $grid->actions(function (Grid\Displayers\Actions\Actions $actions) {
             if ($actions->row->slug == 'administrator') {
                 $actions->disableDelete();
+            }
+
+            if (! Admin::hierarchy()->canManageRole($actions->row)) {
+                $actions->disableDelete();
+                $actions->disableEdit();
             }
         });
 
@@ -91,7 +150,38 @@ class RoleController extends AdminController
 
         $form->text('slug', trans('admin.slug'))->rules('required');
         $form->text('name', trans('admin.name'))->rules('required');
-        $form->listbox('permissions', trans('admin.permissions'))->options($permissionModel::all()->pluck('name', 'id'))->height(300);
+
+        $hierarchy = Admin::hierarchy();
+        $permissionIds = $hierarchy->assignablePermissionIds();
+        $permissions = $permissionModel::all();
+
+        if ($hierarchy->canStore()) {
+            $form->number('level', admin_text('hierarchy.level'))->default(0)->min(0)
+                ->rules('nullable|integer|min:0|max:1000000')
+                ->help(admin_text('hierarchy.level_help'));
+        }
+
+        $form->listbox('permissions', trans('admin.permissions'))
+            ->options(($permissionIds === null ? $permissions : $permissions->whereIn('id', $permissionIds))->pluck('name', 'id'))
+            ->height(300);
+
+        $form->saving(function (Form $form) use ($permissionIds) {
+            $submitted = $form->input('permissions');
+
+            if ($permissionIds === null || ! is_array($submitted)) {
+                return;
+            }
+
+            $role = $form->model();
+            $current = $role->exists ? array_map('intval', $role->permissions()->get()->modelKeys()) : [];
+            $links = Admin::hierarchy()->allowedLinks($submitted, $current, $permissionIds);
+
+            if ($links === null) {
+                throw ValidationException::withMessages(['permissions' => admin_text('hierarchy.denied_permissions')]);
+            }
+
+            $form->input('permissions', array_merge($links, [null]));
+        });
 
         $form->display('created_at', trans('admin.created_at'));
         $form->display('updated_at', trans('admin.updated_at'));

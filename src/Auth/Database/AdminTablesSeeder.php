@@ -135,6 +135,13 @@ class AdminTablesSeeder extends Seeder
                 'icon' => 'icon-sliders-h',
                 'uri' => 'auth/panel',
             ],
+            [
+                'parent_id' => 2,
+                'order' => 10,
+                'title' => 'Change history',
+                'icon' => 'icon-undo',
+                'uri' => 'auth/history',
+            ],
         ]);
 
         // add role to menu.

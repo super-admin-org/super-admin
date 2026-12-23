@@ -52,13 +52,15 @@
 - **Model Tree** - Hierarchical/nested data with drag-and-drop ordering
 - **RBAC** - Built-in users, roles, and permissions management
 - **Two-Factor Login** - Authenticator-app codes and recovery codes; off, optional or required for everyone
-- **Operation Log** - Audit trail for all admin actions
+- **User Hierarchy** - Every user has a parent; permissions and grid rows flow up, never down, with a switch for each
+- **Operation Log** - Audit trail for all admin actions, with passwords and tokens always masked
+- **Change History** - Old and new values of every record changed in the panel, with rollback
 - **Menu Management** - Sidebar menu with drag-and-drop ordering
 - **Templates** - Tailwind Light (default) and Bootstrap Classic, switchable from Admin > Templates
 - **User Manual** - Help on every page in English and Bangla, with steps marked on the page; set on Admin > Panel settings
 - **Widgets** - Box, Tab, Table, InfoBox, Collapse, Alert, Carousel, and more
 - **Extension System** - 12 official extensions that follow the active template
-- **24 Artisan Commands** - Scaffolding, user management, code generation, and `admin:upgrade` to finish updates
+- **27 Artisan Commands** - Scaffolding, user management, code generation, and `admin:upgrade` to finish updates
 
 ## Installation
 
@@ -167,8 +169,10 @@ It publishes the new assets, runs new migrations and clears compiled views. See 
 | Page | Description |
 |------|-------------|
 | **[Permissions](docs/permissions.md)** | RBAC system: users, roles, permissions, route binding, middleware, operation log |
+| **[User Hierarchy](docs/user-hierarchy.md)** | Parent and child users, inherited permissions and rows, role levels, row owners |
+| **[Change History](docs/change-history.md)** | Audit of every changed record, rollback, secrets, pruning |
 | **[Widgets](docs/widgets.md)** | Box, InfoBox, Tab, Table, Collapse, Alert, Callout, Carousel, Form widget, page layout |
-| **[Console Commands](docs/commands.md)** | 24 Artisan commands: install, upgrade, generate controller/form/action, create user, reset password, two-factor, templates, user manual, export seed |
+| **[Console Commands](docs/commands.md)** | 27 Artisan commands: install, upgrade, generate controller/form/action, create user, reset password, two-factor, templates, user manual, user hierarchy, change history, export seed |
 | **[CSS/JavaScript](docs/frontend.md)** | Custom assets, inline scripts, theming, built-in libraries |
 | **[Extensions](docs/extensions.md)** | Build and install extensions, official plugin list |
 

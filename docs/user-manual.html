@@ -62,6 +62,9 @@
 <li class="toc-l3"><a href="#6-6-users-roles-permissions">6.6 Users, roles, permissions</a></li>
 <li class="toc-l3"><a href="#6-7-menu">6.7 Menu</a></li>
 <li class="toc-l3"><a href="#6-8-operation-log">6.8 Operation log</a></li>
+<li class="toc-l3"><a href="#6-9-user-hierarchy">6.9 User hierarchy</a></li>
+<li class="toc-l3"><a href="#6-10-change-history">6.10 Change history</a></li>
+<li class="toc-l3"><a href="#6-11-user-manuals-and-panel-settings">6.11 User manuals and Panel settings</a></li>
 <li class="toc-l2"><a href="#7-developer-quick-start">7. Developer quick start</a></li>
 <li class="toc-l3"><a href="#7-1-a-complete-resource-in-four-steps">7.1 A complete resource in four steps</a></li>
 <li class="toc-l3"><a href="#7-2-pages-that-are-not-crud">7.2 Pages that are not CRUD</a></li>
@@ -97,7 +100,7 @@
 </ul></nav>
 <main>
 <h1>Super Admin – User Manual and Developer Guide</h1>
-<p>Version 1.3.0 · October 2026 · Package <code>super-admin-org/super-admin</code> · MIT licence</p>
+<p>Version 2.2.0 · December 2026 · Package <code>super-admin-org/super-admin</code> · MIT licence</p>
 <p>Super Admin is an administrative interface builder for Laravel. You describe a grid, a form, a detail page or a tree in PHP, and the package renders a complete admin panel around it: authentication, roles and permissions, a sidebar menu editor, an operation log, file uploads, exports, and two UI templates (Tailwind Light and Classic Bootstrap 5).</p>
 <p>This document is written for two readers:</p>
 <ul>
@@ -159,11 +162,31 @@
 <tr>
 <td>Oct 2026</td>
 <td><strong>v1.3.0</strong></td>
-<td>Template release. 24 bugs fixed (see section 13), the test suite runs to completion again (819 tests), this manual.</td>
+<td>Template release. 24 bugs fixed (see section 13), the test suite runs to completion again (819 tests), this manual. Never tagged; released as part of v2.0.0.</td>
+</tr>
+<tr>
+<td>Nov 2026</td>
+<td><strong>v2.0.0</strong> to v2.0.3</td>
+<td>Laravel 8 to 13, two-factor login, <code>admin:upgrade</code> (assets and migrations after <code>composer update</code>), upgrade notice, the 12 extensions reviewed and fixed.</td>
+</tr>
+<tr>
+<td>Nov–Dec 2026</td>
+<td>v2.0.4 to v2.0.8</td>
+<td>Fixes for minified assets, flash messages and long-running servers. Lists: the header row, the checkboxes and the Action column stay visible while a wide or long list scrolls.</td>
+</tr>
+<tr>
+<td>Dec 2026</td>
+<td><strong>v2.1.0</strong></td>
+<td>A user manual on every page (English and Bangla), <strong>Admin &gt; Panel settings</strong>, a show/hide switch on each menu item.</td>
+</tr>
+<tr>
+<td>Dec 2026</td>
+<td><strong>v2.2.0</strong></td>
+<td>User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages.</td>
 </tr>
 </tbody></table>
 <h3 id="1-1-what-is-in-the-repository">1.1 What is in the repository</h3>
-<pre><code>src/                      PHP source (~39,000 lines)
+<pre><code>src/                      PHP source (~47,000 lines)
   Admin.php               Service: builders, menu, user, navbar, assets, routes
   AdminServiceProvider    Registers views (template aware), middleware, commands, publishing
   Grid.php, Grid/         Data tables: 35 column displayers, 21 filter types, exporters, tools
@@ -171,25 +194,27 @@
   Show.php, Show/         Detail pages: fields, panels, relations
   Tree.php, Tree/         Nested, drag-and-drop lists
   Actions/                Row, batch and standalone actions with toast / dialog responses
-  Auth/                   Administrator, Role, Permission, Menu, OperationLog models; RBAC checks
-  Controllers/            Built-in pages (users, roles, permissions, menu, logs, auth, dashboard)
+  Auth/                   Administrator, Role, Permission, Menu, OperationLog models; RBAC checks, user hierarchy, two-factor login
+  History/                Change history and rollback
+  Manual/                 The user manual under each page
+  Template/               The active template (Admin &gt; Templates)
+  Controllers/            Built-in pages (users, roles, permissions, menu, logs, change history, templates, panel settings, auth, dashboard)
   Middleware/             admin.auth, admin.permission, admin.log, admin.pjax, admin.bootstrap, admin.throttle
   Widgets/                Box, InfoBox, Tab, Table, Alert, Callout, Collapse, Carousel, Form, StepForm, Navbar
-  Console/                19 artisan commands (install, make, controller, menu, user, extension, ...)
+  Console/                27 artisan commands (install, upgrade, make, controller, menu, user, extension, ...)
   Layout/                 Content, Row, Column (page composition)
   Traits/HasAssets        CSS/JS registration, template-aware base assets
-resources/views/          Classic (Bootstrap 5) views = fallback for every template
-resources/views/tailwind-light/        Tailwind Light template (138 Blade files)
-resources/views/super-admin-template-1/ Copy of the classic views, selectable by name
+resources/views/bootstrap-classic/  Bootstrap Classic template (base; fallback for views a template lacks)
+resources/views/tailwind-light/     Tailwind Light template (default); both have the same 153 views
 resources/assets/         Vendor libraries (axios, flatpickr, choices.js, sortable, sweetalert2, toastify, nprogress, Font Awesome, dual-listbox) and the compiled bundles
 resources/lang/           23 languages
 config/admin.php          Published configuration
 database/migrations/      Admin tables
-docs/                     This manual and 28 reference pages
-tests/                    Pest suite (BrowserKit), 819 tests
+docs/                     This manual, the user journeys and the reference pages
+tests/                    Pest suite (BrowserKit), over 1,000 tests
 </code></pre>
 <h3 id="1-2-design-in-one-paragraph">1.2 Design in one paragraph</h3>
-<p>A controller extends <code>AdminController</code> and returns a <code>Grid</code>, <code>Form</code> or <code>Show</code> built with a fluent PHP API. Each builder renders Blade views from the active template; the shared JavaScript (<code>admin.*</code> namespace) loads pages over PJAX, submits forms, handles inline edits, actions and toasts. All data access goes through Eloquent, so relations, scopes and accessors work as they do in the rest of the application. Authentication uses a dedicated <code>admin</code> guard and its own tables (<code>admin_users</code>, <code>admin_roles</code>, <code>admin_permissions</code>, <code>admin_menu</code>, <code>admin_operation_log</code>), so the admin panel never mixes with the application&#39;s users.</p>
+<p>A controller extends <code>AdminController</code> and returns a <code>Grid</code>, <code>Form</code> or <code>Show</code> built with a fluent PHP API. Each builder renders Blade views from the active template; the shared JavaScript (<code>admin.*</code> namespace) loads pages over PJAX, submits forms, handles inline edits, actions and toasts. All data access goes through Eloquent, so relations, scopes and accessors work as they do in the rest of the application. Authentication uses a dedicated <code>admin</code> guard and its own tables (<code>admin_users</code>, <code>admin_roles</code>, <code>admin_permissions</code>, <code>admin_menu</code>, <code>admin_operation_log</code>, <code>admin_change_history</code>, <code>admin_settings</code>), so the admin panel never mixes with the application&#39;s users.</p>
 <hr>
 <h2 id="2-requirements-and-compatibility">2. Requirements and compatibility</h2>
 <table>
@@ -225,7 +250,7 @@ tests/                    Pest suite (BrowserKit), 819 tests
 <tr>
 <th>Laravel</th>
 <th>PHP</th>
-<th>Status in 1.3.0</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -289,11 +314,16 @@ php artisan vendor:publish --provider=&quot;SuperAdmin\Admin\AdminServiceProvide
 <p>Open <code>http://your-app.test/admin</code> and sign in with <strong>admin / admin</strong>. Change the password from the user menu (top right) → <strong>Setting</strong> before the panel is reachable by anyone else.</p>
 <p><img src="images/login.png" alt="Login page"></p>
 <h3 id="3-1-updating">3.1 Updating</h3>
-<pre><code class="language-bash">composer update super-admin-org/super-admin
-php artisan vendor:publish --tag=super-admin-assets --force
-php artisan view:clear
+<pre><code class="language-bash">composer update &quot;super-admin-org/*&quot;
+php artisan admin:upgrade
 </code></pre>
-<p>The second command keeps the compiled CSS and JavaScript in <code>public/vendor/super-admin</code> in sync with the package; most &quot;the page looks broken after update&quot; reports are a missing re-publish.</p>
+<p><code>admin:upgrade</code> publishes the new CSS and JavaScript to <code>public/vendor/super-admin</code>, runs the new migrations, clears the compiled views and rebuilds a cached route table. Most &quot;the page looks broken after update&quot; reports are a missing <code>admin:upgrade</code>.</p>
+<p>Menu items of new pages are not added by themselves. When you come from a version before 2.2.0, run these once:</p>
+<pre><code class="language-bash">php artisan admin:manual --menu    # Admin &gt; Panel settings (2.1.0)
+php artisan admin:history --menu   # Admin &gt; Change history (2.2.0)
+php artisan admin:redact-log       # Mask the passwords that older versions left in the operation log
+</code></pre>
+<p><code>admin:redact-log</code> cannot be undone; add <code>--dry-run</code> to count the entries first. The user hierarchy stays off until you turn it on (section 6.9). See <a href="upgrading.md">Upgrading</a> for every version.</p>
 <h3 id="3-2-moving-from-laravel-admin-or-open-admin">3.2 Moving from laravel-admin or open-admin</h3>
 <p>The PHP API is the same; change the namespace from <code>Encore\Admin</code> / <code>OpenAdmin\Admin</code> to <code>SuperAdmin\Admin</code>, the config file name stays <code>config/admin.php</code>, and the table names are unchanged. Views you had overridden under <code>resources/views/vendor/admin</code> need to be checked against the new templates. See <code>docs/upgrading.md</code> for the step list.</p>
 <hr>
@@ -320,7 +350,7 @@ php artisan view:clear
 <tr>
 <td><code>template</code></td>
 <td><code>tailwind-light</code></td>
-<td><code>tailwind-light</code> or <code>super-admin-template-1</code> (Classic)</td>
+<td><code>tailwind-light</code> or <code>bootstrap-classic</code> (old name <code>super-admin-template-1</code> still accepted). Admin &gt; Templates overrides it</td>
 </tr>
 <tr>
 <td><code>title</code></td>
@@ -386,6 +416,31 @@ php artisan view:clear
 <td><code>operation_log.enable</code>, <code>allowed_methods</code>, <code>except</code>, <code>filter_input</code></td>
 <td>on, all methods, <code>admin/auth/logs*</code>, passwords</td>
 <td>Request logging</td>
+</tr>
+<tr>
+<td><code>sensitive_fields</code></td>
+<td><code>[]</code></td>
+<td>Your own secret fields, masked in the operation log and the change history besides passwords, tokens and keys</td>
+</tr>
+<tr>
+<td><code>history.enable</code>, <code>except</code>, <code>trash_disk</code>, <code>trash_directory</code></td>
+<td><code>true</code> (<code>ADMIN_HISTORY</code>), <code>[]</code>, <code>local</code>, <code>admin-trash</code></td>
+<td>Change history (section 6.10)</td>
+</tr>
+<tr>
+<td><code>hierarchy.enable</code>, <code>permissions</code>, <code>rows</code>, <code>users</code>, <code>root</code></td>
+<td>off after an update, on for new installs; <code>true</code>, <code>true</code>, <code>true</code>, <code>1</code></td>
+<td>User hierarchy (section 6.9). The switches on the Users list override it</td>
+</tr>
+<tr>
+<td><code>two_factor.mode</code>, <code>panel</code>, <code>issuer</code>, <code>window</code>, <code>recovery_codes</code></td>
+<td><code>optional</code>, <code>true</code>, –, 1, 8</td>
+<td>Two-factor login: <code>off</code>, <code>optional</code> or <code>required</code></td>
+</tr>
+<tr>
+<td><code>manual.enable</code>, <code>language</code>, <code>groups</code>, <code>hidden</code>, <code>panel</code></td>
+<td><code>true</code>, <code>english</code>, both groups on, <code>[]</code>, <code>true</code></td>
+<td>User manual under each page (section 6.11). Admin &gt; Panel settings overrides it</td>
 </tr>
 <tr>
 <td><code>check_route_permission</code>, <code>check_menu_roles</code></td>
@@ -458,7 +513,7 @@ php artisan view:clear
 <td>Classic template only</td>
 </tr>
 </tbody></table>
-<p>Environment variables read by the config: <code>ADMIN_ROUTE_PREFIX</code>, <code>ADMIN_HTTPS</code> (force <code>https</code> URLs behind a TLS proxy).</p>
+<p>Environment variables read by the config: <code>ADMIN_ROUTE_PREFIX</code>, <code>ADMIN_HTTPS</code> (force <code>https</code> URLs behind a TLS proxy), <code>ADMIN_TWO_FACTOR</code> and <code>ADMIN_TWO_FACTOR_ISSUER</code>, <code>ADMIN_MANUAL</code> and <code>ADMIN_MANUAL_LANGUAGE</code>, <code>ADMIN_HISTORY</code>.</p>
 <hr>
 <h2 id="5-templates">5. Templates</h2>
 <p>Set <code>&#39;template&#39;</code> in the config; nothing else changes.</p>
@@ -478,13 +533,13 @@ php artisan view:clear
 <td><img src="images/dashboard.png" alt="Tailwind Light dashboard"></td>
 </tr>
 <tr>
-<td>Classic</td>
-<td><code>super-admin-template-1</code></td>
+<td>Bootstrap Classic</td>
+<td><code>bootstrap-classic</code></td>
 <td>Bootstrap 5, white cards</td>
 <td><img src="images/classic-dashboard.png" alt="Classic dashboard"></td>
 </tr>
 </tbody></table>
-<p><strong>Resolution order.</strong> Views are loaded from <code>resources/views/vendor/admin/</code> in your application first, then from the template directory, then from the package&#39;s root views (the Classic markup). A template only needs the files it changes.</p>
+<p><strong>Resolution order.</strong> Views are loaded from <code>resources/views/vendor/admin/&lt;template&gt;/</code> and <code>resources/views/vendor/admin/</code> in your application first, then from the template directory (and the templates it extends), then from <code>bootstrap-classic</code>. Switch templates in <strong>Admin &gt; Templates</strong>, with <code>php artisan admin:template &lt;name&gt;</code>, or in <code>config/admin.php</code>; see <code>docs/templates.md</code>.</p>
 <p><strong>Tailwind Light layout.</strong> Fixed dark sidebar with menu search and a collapse toggle (desktop), sticky header with the user menu, content cards. Grid paginators and form footers are sticky, so Submit and the page controls stay visible while scrolling. On phones the sidebar slides over the page.</p>
 <p><img src="images/sidebar-collapsed.png" alt="Sidebar collapsed"></p>
 <p><img src="images/mobile-menu.png" alt="Mobile menu"></p>
@@ -493,7 +548,8 @@ php artisan view:clear
 <hr>
 <h2 id="6-using-the-panel-administrators">6. Using the panel (administrators)</h2>
 <h3 id="6-1-signing-in-and-your-account">6.1 Signing in and your account</h3>
-<p>Sign in with your username and password. <strong>Remember me</strong> keeps you signed in on that browser. After five failed attempts the account is locked for 15 minutes. The user menu (top right) has <strong>Setting</strong> (change your name, avatar and password) and <strong>Logout</strong>.</p>
+<p>Sign in with your username and password. <strong>Remember me</strong> keeps you signed in on that browser. After five failed attempts the account is locked for 15 minutes. The user menu (top right) has <strong>Setting</strong> (change your name, avatar and password), <strong>Two-factor login</strong> and <strong>Logout</strong>.</p>
+<p>With two-factor login on, you also type a 6-digit code from an app on your phone. Keep the recovery codes in a safe place: they let you in when the phone is lost. An administrator can switch it off for the panel or require it for everyone.</p>
 <h3 id="6-2-navigation">6.2 Navigation</h3>
 <p>The sidebar lists the pages you are allowed to see. Parent items expand on click; the search box filters the menu as you type. On desktop the arrow button in the header collapses the sidebar to icons; on phones the menu button opens it.</p>
 <h3 id="6-3-lists-grids">6.3 Lists (grids)</h3>
@@ -520,15 +576,62 @@ php artisan view:clear
 <p><img src="images/users-edit.png" alt="Users"></p>
 <ul>
 <li><strong>Users</strong>: create administrators, set a password, upload an avatar, assign roles and direct permissions.</li>
-<li><strong>Roles</strong>: a slug, a name and a set of permissions chosen in the dual list box.</li>
-<li><strong>Permissions</strong>: a name, a slug, the HTTP methods allowed and the route paths covered (<code>posts*</code> matches everything under posts; <code>/</code> is the dashboard). A user may do something if any of their roles, or their direct permissions, cover the route. The <code>administrator</code> role bypasses all checks.</li>
+<li><strong>Roles</strong>: a slug, a name, a level and a set of permissions chosen in the dual list box.</li>
+<li><strong>Permissions</strong>: a name, a slug, the HTTP methods allowed and the route paths covered (<code>/posts*</code> matches everything under posts; <code>/</code> is the dashboard). A user may do something if any of their roles, or their direct permissions, cover the route. The <code>administrator</code> role bypasses all checks.</li>
 </ul>
+<p>Administrators also choose the user&#39;s <strong>Parent</strong> in the user form. What the parent and the role levels do is explained in section 6.9.</p>
 <p><img src="images/roles-edit.png" alt="Roles"></p>
 <h3 id="6-7-menu">6.7 Menu</h3>
 <p><img src="images/menu-tree.png" alt="Menu"></p>
 <p>Drag items to reorder or nest them and press <strong>Save</strong>. The form on the right adds an item: parent, title, icon (a Font Awesome name such as <code>icon-file</code>), URI (relative to the admin prefix, or a full URL for an external link that opens in a new tab), roles and an optional permission.</p>
+<p>The switch on each item shows or hides it for everyone, with the items inside it. The page of a hidden item still opens by its address; use permissions to close it.</p>
 <h3 id="6-8-operation-log">6.8 Operation log</h3>
-<p>Every request made in the panel with user, method, path, IP address and input (passwords filtered). Filter by user, method or path; delete entries singly or in batch. Disable logging in the config if your policy requires it.</p>
+<p>Every request made in the panel with user, method, path, IP address and input. Passwords, two-factor secrets, tokens and keys are always masked. Filter by user, method or path; delete entries singly or in batch. Disable logging in the config if your policy requires it.</p>
+<p>The log shows who sent what. The values before and after a change are in the change history (section 6.10).</p>
+<h3 id="6-9-user-hierarchy">6.9 User hierarchy</h3>
+<p><img src="images/journeys/hierarchy.png" alt="User hierarchy"></p>
+<p>From 2.2.0. Every user has a parent, and user 1 is at the top. Permissions and rows flow <strong>up</strong> to the parent, never down: a manager can do what the staff below them can do, and the staff gain nothing from the manager. The <code>administrator</code> role never flows up.</p>
+<p>Administrators open <strong>Hierarchy settings</strong> at the top of the Users list:</p>
+<table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>On</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>User hierarchy</strong></td>
+<td>The master switch. Off: the panel ignores the tree, the role levels and the other switches.</td>
+</tr>
+<tr>
+<td><strong>Inherit permissions</strong></td>
+<td>A parent also has the permissions of the users below.</td>
+</tr>
+<tr>
+<td><strong>Inherit grid rows</strong></td>
+<td>A parent also sees the rows of the users below, on pages whose rows have an owner (section 10.4).</td>
+</tr>
+<tr>
+<td><strong>Limit users page</strong></td>
+<td>Users who are not administrators manage only themselves and the users below them.</td>
+</tr>
+</tbody></table>
+<p>The last three are defaults; the user form can set them to <strong>Default</strong>, <strong>On</strong> or <strong>Off</strong> for one user.</p>
+<p>The <strong>Level</strong> of a role decides who may manage whom. A higher number ranks higher, and <code>administrator</code> is always the highest. Users who are not administrators cannot create or change a user above their own level, or a role at or above it, and can give only roles below their level or roles they have themselves.</p>
+<p>After an update the hierarchy is off. Set the role levels and the parents first, then turn it on. Details: <a href="user-hierarchy.md">User hierarchy</a>.</p>
+<h3 id="6-10-change-history">6.10 Change history</h3>
+<p><img src="images/journeys/history.png" alt="Change history"></p>
+<p>From 2.2.0, for administrators only. Every record that was created, changed or deleted in the panel, with the user, the time, the IP address and the values before and after. Open an entry to put the old values back:</p>
+<ul>
+<li><strong>Roll back this change</strong> restores this one record.</li>
+<li><strong>Roll back the whole request</strong> restores everything that was changed in the same request. Use it for a deleted user or role; only this brings back its roles and permissions.</li>
+</ul>
+<p>If a value changed again later, the page asks before it overwrites it. The rollback is recorded too, so it can be rolled back as well. Deleted uploads wait in a private trash folder.</p>
+<p>Passwords, two-factor secrets and tokens are never stored, so a rollback cannot restore them: a deleted user comes back with a random password, and you set a new one. Changes made outside the panel or with <code>DB::</code> are not recorded.</p>
+<p>Entries are kept forever, until someone runs <code>php artisan admin:history --prune=365</code>. Details: <a href="change-history.md">Change history and rollback</a>.</p>
+<h3 id="6-11-user-manuals-and-panel-settings">6.11 User manuals and Panel settings</h3>
+<p><img src="images/journeys/panel-settings.png" alt="Panel settings"></p>
+<p>Each page has a short manual under its content, and the <strong>?</strong> button in the top bar opens it. <strong>Admin &gt; Panel settings</strong> shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the <strong>Super Admin pages</strong> (the panel and its extensions) and the <strong>Project pages</strong> (your own application) have separate switches, so you can keep the manuals of your own pages and hide the rest.</p>
 <hr>
 <h2 id="7-developer-quick-start">7. Developer quick start</h2>
 <p>After <code>admin:install</code> the application has:</p>
@@ -899,7 +1002,19 @@ Admin::user()-&gt;cannot(&#39;posts.delete&#39;);
 $router-&gt;resource(&#39;posts&#39;, PostController::class)-&gt;middleware(&#39;admin.permission:allow,editor,author&#39;);
 $router-&gt;get(&#39;reports&#39;, &#39;ReportController@index&#39;)-&gt;middleware(&#39;admin.permission:check,reports.view&#39;);
 </code></pre>
-<p>Permission paths support wildcards (<code>posts*</code>, <code>*</code>), method lists (GET, POST, ...), and the <code>administrator</code> role always passes. Menu items can be limited to roles and bound to a permission so the sidebar only shows what the user can open.</p>
+<p>Permission paths support wildcards (<code>/posts*</code>, <code>*</code>), method lists (GET, POST, ...), and the <code>administrator</code> role always passes. Menu items can be limited to roles and bound to a permission so the sidebar only shows what the user can open.</p>
+<p>With the user hierarchy on, <code>can()</code> includes the permissions inherited from the users below:</p>
+<pre><code class="language-php">Admin::hierarchy()-&gt;enabled();        // Is the hierarchy on?
+Admin::user()-&gt;parent;                // The user above
+Admin::user()-&gt;descendantIds();       // The ids of everyone below
+Admin::user()-&gt;isAncestorOf($other);  // Is $other below this user?
+</code></pre>
+<p>To limit the rows of a page to their owner and the users above, add an <code>admin_user_id</code> column to the table and the trait to the model:</p>
+<pre><code class="language-php">class Post extends Model
+{
+    use \SuperAdmin\Admin\Traits\OwnedByAdminUser;
+}
+</code></pre>
 <hr>
 <h2 id="11-customization">11. Customization</h2>
 <h3 id="11-1-branding-navbar-assets-app-admin-bootstrap-php">11.1 Branding, navbar, assets (<code>app/Admin/bootstrap.php</code>)</h3>
@@ -960,7 +1075,7 @@ admin.ajax.reload();
 </code></pre>
 <p>Dropdowns, modals, tabs and collapses use <code>data-sa-toggle=&quot;dropdown|modal|tab|collapse&quot;</code> with <code>data-sa-target=&quot;#id&quot;</code>; <code>data-bs-*</code> is accepted too, and <code>bootstrap.Modal</code>, <code>bootstrap.Popover</code>, <code>bootstrap.Tooltip</code>, <code>bootstrap.Tab</code>, <code>bootstrap.Collapse</code> and <code>bootstrap.Dropdown</code> exist in both templates.</p>
 <h3 id="11-6-a-new-template">11.6 A new template</h3>
-<p>Create <code>resources/views/&lt;name&gt;/index.blade.php</code> in the package (that file marks the directory as a template), override the views you need, set <code>&#39;template&#39; =&gt; &#39;&lt;name&gt;&#39;</code>. Everything else falls back to the Classic views.</p>
+<p>Copy <code>resources/views/tailwind-light/</code> to <code>resources/views/&lt;name&gt;/</code>, edit its <code>template.json</code> (label, swatches, base CSS/JS, optional <code>extends</code>) and restyle the views; it then appears in <strong>Admin &gt; Templates</strong>. Keep the shared class vocabulary and the <code>--sa-*</code> variables styled so extension pages fit. Details in <code>docs/templates.md</code>.</p>
 <h3 id="11-7-extensions">11.7 Extensions</h3>
 <pre><code class="language-bash">php artisan admin:extend vendor/my-extension --namespace=Vendor\\MyExtension
 </code></pre>
@@ -977,6 +1092,10 @@ admin.ajax.reload();
 <tbody><tr>
 <td><code>admin:install</code></td>
 <td>Migrate, seed and scaffold <code>app/Admin</code></td>
+</tr>
+<tr>
+<td><code>admin:upgrade [--force] [--skip-assets] [--skip-migrations]</code></td>
+<td>Finish an update: assets, migrations, cached views and routes</td>
 </tr>
 <tr>
 <td><code>admin:uninstall</code></td>
@@ -1023,6 +1142,30 @@ admin.ajax.reload();
 <td>Reset an administrator&#39;s password</td>
 </tr>
 <tr>
+<td><code>admin:two-factor</code></td>
+<td>Show or change the two-factor login mode, or reset a user who lost the phone</td>
+</tr>
+<tr>
+<td><code>admin:hierarchy [--enable] [--disable] [--permissions=] [--rows=] [--users=]</code></td>
+<td>Show or change the user hierarchy switches</td>
+</tr>
+<tr>
+<td><code>admin:history [--menu] [--prune=DAYS] [--force]</code></td>
+<td>Show the size of the change history, add its menu item, or delete old entries</td>
+</tr>
+<tr>
+<td><code>admin:redact-log [--dry-run]</code></td>
+<td>Mask the secrets that older versions stored in the operation log (cannot be undone)</td>
+</tr>
+<tr>
+<td><code>admin:manual [--show] [--hide] [--super-admin=] [--project=] [--language=] [--reset] [--menu]</code></td>
+<td>Show or change the user manual settings</td>
+</tr>
+<tr>
+<td><code>admin:template</code></td>
+<td>Show or change the active template</td>
+</tr>
+<tr>
 <td><code>admin:export-seed [ClassName]</code></td>
 <td>Dump users/roles/permissions/menu as a seeder class</td>
 </tr>
@@ -1037,6 +1180,10 @@ admin.ajax.reload();
 <tr>
 <td><code>admin:minify [--clear]</code></td>
 <td>Concatenate and minify the panel&#39;s CSS/JS (or remove the bundle)</td>
+</tr>
+<tr>
+<td><code>admin:lint-views paths</code></td>
+<td>Find classes in views that neither template styles</td>
 </tr>
 <tr>
 <td><code>admin:config [path]</code></td>
@@ -1136,7 +1283,7 @@ admin.ajax.reload();
 <tbody><tr>
 <td>No styling or empty icon boxes</td>
 <td>Assets not published or stale</td>
-<td><code>php artisan vendor:publish --tag=super-admin-assets --force</code>, hard refresh</td>
+<td><code>php artisan admin:upgrade</code>, hard refresh</td>
 </tr>
 <tr>
 <td><em>Disk [admin] not configured</em></td>
@@ -1169,6 +1316,16 @@ admin.ajax.reload();
 <td>Edit the item, or set <code>check_menu_roles</code> to <code>false</code></td>
 </tr>
 <tr>
+<td>Change history or Panel settings missing in the menu after an update</td>
+<td>The menu item is not added by itself</td>
+<td><code>php artisan admin:history --menu</code>, <code>php artisan admin:manual --menu</code></td>
+</tr>
+<tr>
+<td>A user cannot give a role to someone</td>
+<td>The role is not below their own level</td>
+<td>Set the <strong>Level</strong> of the roles (section 6.9)</td>
+</tr>
+<tr>
 <td><em>Too many login attempts</em></td>
 <td>Throttle (5 attempts / 15 min)</td>
 <td>Wait or change <code>auth.throttle_*</code></td>
@@ -1199,7 +1356,7 @@ admin.ajax.reload();
 <h2 id="15-improvement-scope-roadmap-candidates">15. Improvement scope (roadmap candidates)</h2>
 <p>What a maintainer would tackle next, in the order of value for users:</p>
 <ol>
-<li><strong>Track the test suite in git.</strong> <code>tests/</code> is in <code>.gitignore</code>; 819 tests exist on disk but not in the repository, so CI cannot run them and contributors cannot see them. Remove that line and commit the suite.</li>
+<li><strong>Track the test suite in git.</strong> <code>tests/</code> is in <code>.gitignore</code>; over 1,000 tests exist on disk but not in the repository, so CI cannot run them and contributors cannot see them. Remove that line and commit the suite.</li>
 <li><strong>Drop Laravel 8 and 9 again when their share falls</strong>, so the package can use PHP 8.2+ features; until then keep the CI matrix running on PHP 8.0 and 8.1.</li>
 <li><strong>Dark mode for Tailwind Light.</strong> The CSS already uses tokens (<code>--sa-*</code>); add a <code>data-theme=&quot;dark&quot;</code> palette and a toggle in the header.</li>
 <li><strong>Streamed exports without <code>exit</code>.</strong> <code>CsvExporter</code> and <code>ExcelExporter</code> still call <code>exit</code> after sending; return <code>StreamedResponse</code> objects instead so middleware and tests run cleanly.</li>
@@ -1207,7 +1364,7 @@ admin.ajax.reload();
 <li><strong>Accessibility pass</strong> on the Tailwind template: focus rings, <code>aria-*</code> on dropdowns/modals, keyboard navigation for the menu tree.</li>
 <li><strong>Media manager in core</strong> or as a first-class extension install step; the demo and tutorials need it.</li>
 <li><strong>API resources / JSON mode</strong> for grids (<code>?format=json</code>) so the same controllers can feed mobile or SPA front ends.</li>
-<li><strong>Two-factor authentication</strong> for administrators and session management (log out other devices).</li>
+<li><strong>Session management</strong>: see and log out other devices.</li>
 <li><strong>Typed PHP cleanup</strong>: the IDE reports many docblocks that disagree with declared types; adding native types in <code>Form</code>, <code>Grid</code> and <code>Field</code> would make static analysis (PHPStan level 5) pass.</li>
 <li><strong>Demo site and screenshots automation</strong>: the Playwright flow used for this manual (login, crawl, interaction checks) can run in CI to catch template regressions.</li>
 <li><strong>Bangla documentation parity</strong>: the docs site has Bangla pages; keep them in sync with this manual.</li>
@@ -1218,7 +1375,7 @@ admin.ajax.reload();
 <li>Repository: <a href="https://github.com/super-admin-org/super-admin">https://github.com/super-admin-org/super-admin</a></li>
 <li>Packagist: <a href="https://packagist.org/packages/super-admin-org/super-admin">https://packagist.org/packages/super-admin-org/super-admin</a></li>
 <li>Issues: <a href="https://github.com/super-admin-org/super-admin/issues">https://github.com/super-admin-org/super-admin/issues</a></li>
-<li>Reference pages: <a href="installation.md">installation</a>, <a href="configuration.md">configuration</a>, <a href="templates.md">templates</a>, <a href="model-grid.md">grid</a>, <a href="model-form-fields.md">form fields</a>, <a href="permissions.md">permissions</a>, <a href="widgets.md">widgets</a>, <a href="commands.md">commands</a>, <a href="extensions.md">extensions</a></li>
+<li>Reference pages: <a href="installation.md">installation</a>, <a href="configuration.md">configuration</a>, <a href="templates.md">templates</a>, <a href="model-grid.md">grid</a>, <a href="model-form-fields.md">form fields</a>, <a href="permissions.md">permissions</a>, <a href="user-hierarchy.md">user hierarchy</a>, <a href="change-history.md">change history</a>, <a href="upgrading.md">upgrading</a>, <a href="widgets.md">widgets</a>, <a href="commands.md">commands</a>, <a href="extensions.md">extensions</a></li>
 <li>Video and promotion guide: <a href="video-tutorial-guide.md">video-tutorial-guide.md</a></li>
 </ul>
 

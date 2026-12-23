@@ -83,7 +83,7 @@
 <td>Sections 13 and 14</td>
 </tr>
 </tbody></table>
-<p class="version">Version 1.0 · 14 October 2026 · Screens from the local demo copy of the panel (Super Admin 1.3.0, Tailwind Light template, demo &quot;Posts&quot; resource)</p>
+<p class="version">Version 1.1 · 24 December 2026 · Screens from the local demo copy of the panel (Super Admin 1.3.0 and 2.2.0, Tailwind Light template, demo &quot;Posts&quot; resource)</p>
 <div class="toc"><h2>Contents</h2><ol><li><a href="#1-the-admin-panel-in-five-steps">The admin panel in five steps</a></li><li><a href="#2-which-pages-do-i-get">Which pages do I get?</a></li><li><a href="#3-sign-in-and-find-the-dashboard">Sign in and find the dashboard</a></li><li><a href="#4-the-page-at-a-glance">The page at a glance</a></li><li><a href="#5-reading-a-list">Reading a list</a></li><li><a href="#6-finding-records-filters-search-columns-export">Finding records: filters, search, columns, export</a></li><li><a href="#7-changing-data-the-form">Changing data: the form</a></li><li><a href="#8-acting-on-rows-edit-in-place-delete-batch-actions">Acting on rows: edit in place, delete, batch actions</a></li><li><a href="#9-the-detail-page">The detail page</a></li><li><a href="#10-for-administrators">For administrators</a></li><li><a href="#11-for-developers">For developers</a></li><li><a href="#12-for-the-project-team">For the project team</a></li><li><a href="#13-common-questions">Common questions</a></li><li><a href="#14-tips-collected">Tips collected</a></li></ol></div><hr><h2 id="1-the-admin-panel-in-five-steps">1. The admin panel in five steps</h2>
 <figure><p><img src="images/journeys/five-steps.png" alt="Your admin panel in five steps"></p><figcaption>The five steps: sign in, the menu is built for your role, read the list, act on a row, look back in the log</figcaption></figure>
 <p>The panel is a set of pages, one per thing you manage (posts, products, users…). Every page is the same shape: a list you can sort, filter and export, a form to create or edit one record, and a detail page. What you may open is decided by your roles, so two people can sign in to the same panel and see different menus.</p>
@@ -101,7 +101,7 @@
 </thead>
 <tbody><tr>
 <td><strong>administrator</strong> (built in)</td>
-<td>Everything, including <strong>Admin → Users, Roles, Permission, Menu, Operation log</strong></td>
+<td>Everything, including <strong>Admin → Users, Roles, Permission, Menu, Operation log, Templates, Panel settings, Change history</strong></td>
 <td>Everything; no permission check applies</td>
 </tr>
 <tr>
@@ -506,7 +506,7 @@
 </tr>
 </tbody></table>
 <p>Deleting a single row works the same way: <strong>Delete</strong> in the row&#39;s actions asks <em>Are you sure to delete this item?</em> and removes it after <strong>OK</strong>.</p>
-<blockquote class="callout remember"><p><strong>Remember:</strong> Deleting is final unless the developer enabled soft deletes for that resource. The operation log keeps a record of who deleted what (section 10.5).</p>
+<blockquote class="callout remember"><p><strong>Remember:</strong> You cannot undo a delete yourself. From 2.2.0 an administrator can bring the record back from the change history (section 10.9).</p>
 </blockquote>
 <h2 id="9-the-detail-page">9. The detail page</h2>
 <p><strong>Show</strong> opens a read-only page with one row per field, the related records below, and the same actions as the edit form.</p>
@@ -533,13 +533,13 @@
 </tr>
 </tbody></table>
 <h2 id="10-for-administrators">10. For administrators</h2>
-<p>This section is for the <strong>administrator</strong> role (and anyone with the <em>Auth management</em> permission). Your extra pages sit under <strong>Admin</strong> in the menu: Users, Roles, Permission, Menu and Operation log. They are ordinary list pages (section 5) with the forms described below.</p>
+<p>This section is for the <strong>administrator</strong> role (and anyone with the <em>Auth management</em> permission). Your extra pages sit under <strong>Admin</strong> in the menu: Users, Roles, Permission, Menu, Operation log, Templates, Panel settings and Change history. Most are ordinary list pages (section 5) with the forms described below. <strong>Change history</strong> and the hierarchy settings are for the administrator role only.</p>
 <p><strong>Your first editor in four steps</strong></p>
 <ol>
 <li>Open <strong>Admin → Permission → New</strong> and create what the editor may do: slug <code>posts-manage</code>, name <em>Manage posts</em>, HTTP path <code>/</code> on the first line and <code>/posts*</code> on the second (the dashboard and everything under posts). Leave HTTP method empty for all methods, or pick GET only for a read-only role.</li>
 <li>Open <strong>Admin → Roles → New</strong>: slug <code>editor</code>, name <em>Editor</em>, move <em>Manage posts</em> to the selected list, <strong>Submit</strong>.</li>
 <li>Open <strong>Admin → Users → New</strong>: username, name, password twice, role <em>Editor</em>, <strong>Submit</strong>.</li>
-<li>Sign out, sign in as the new user: the menu shows only Dashboard and Posts, and any other address answers <em>Permission denied</em> (last picture of this section).</li>
+<li>Sign out, sign in as the new user: the menu shows only Dashboard and Posts, and any other address answers <em>Permission denied</em> (section 10.7).</li>
 </ol>
 <h3>10.1 Users</h3>
 <figure><p><img src="images/journeys/users-form.png" alt="The user form"></p><figcaption>Admin → Users → New</figcaption></figure>
@@ -565,7 +565,7 @@
 </tr>
 <tr>
 <td>5</td>
-<td><strong>Password confirmation</strong> – the same again. On an edit form, leave both unchanged to keep the current password.</td>
+<td><strong>Password confirmation</strong> – the same again. On an edit form, leave both empty to keep the current password.</td>
 </tr>
 <tr>
 <td>6</td>
@@ -575,7 +575,24 @@
 <td>7</td>
 <td><strong>Permissions</strong> – extra permissions given to this user directly, on top of the roles.</td>
 </tr>
+<tr>
+<td>8</td>
+<td><strong>Parent</strong> – the user above this one. New users are placed under user 1. Section 10.8 explains what the parent gains.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Inherit permissions</strong> – does this user also get the permissions of the users below? <em>Default</em> follows the switch on the Users list.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Inherit grid rows</strong> – does this user also see the rows of the users below?</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Limit users page</strong> – does this user manage only themselves and the users below?</td>
+</tr>
 </tbody></table>
+<p>Only administrators see 9 – 11. They also see, on the edit form, which permissions the user inherits and from whom.</p>
 <h3>10.2 Roles</h3>
 <figure><p><img src="images/journeys/roles-form.png" alt="The role form"></p><figcaption>Admin → Roles → New, with one permission moved to the selected list</figcaption></figure>
 <table class="numbered"><thead><tr><th>#</th>
@@ -592,14 +609,18 @@
 </tr>
 <tr>
 <td>3</td>
-<td><strong>Available</strong> – every permission that exists. The search box filters the list.</td>
+<td><strong>Level</strong> – a higher number ranks higher. Nobody manages users above their own level. <em>Administrator</em> is always the highest. Used only while the user hierarchy is on (section 10.8).</td>
 </tr>
 <tr>
 <td>4</td>
-<td><strong>Move buttons</strong> – <code>&gt;</code> moves the highlighted permission to the right, <code>»</code> moves all; <code>&lt;</code> and <code>«</code> take them back.</td>
+<td><strong>Available</strong> – every permission that exists. The search box filters the list.</td>
 </tr>
 <tr>
 <td>5</td>
+<td><strong>Move buttons</strong> – <code>&gt;</code> moves the highlighted permission to the right, <code>»</code> moves all; <code>&lt;</code> and <code>«</code> take them back.</td>
+</tr>
+<tr>
+<td>6</td>
 <td><strong>Selected</strong> – the permissions of this role.</td>
 </tr>
 </tbody></table>
@@ -711,6 +732,8 @@
 </tbody></table>
 <blockquote class="callout tip"><p><strong>Tip:</strong> A menu item only shows the page; the permission decides whether the page opens. Give the role both, or the user gets <em>Permission denied</em> after clicking.</p>
 </blockquote>
+<blockquote class="callout tip"><p><strong>Tip:</strong> From 2.1.0 each item in the tree also has a switch that shows or hides it for everyone, with the items inside it. The picture is from an older version.</p>
+</blockquote>
 <h3>10.5 Operation log</h3>
 <figure><p><img src="images/journeys/logs.png" alt="The operation log"></p><figcaption>Admin → Operation log</figcaption></figure>
 <table class="numbered"><thead><tr><th>#</th>
@@ -731,14 +754,14 @@
 </tr>
 <tr>
 <td>4</td>
-<td><strong>Input</strong> – what was sent, as JSON. Passwords and tokens are replaced by stars.</td>
+<td><strong>Input</strong> – what was sent, as JSON. Passwords, two-factor secrets, tokens and keys are always masked.</td>
 </tr>
 <tr>
 <td>5</td>
 <td><strong>Delete</strong> – removes one entry; tick rows and use the batch menu to clear many.</td>
 </tr>
 </tbody></table>
-<p>Every request to the panel is logged, including page views, unless the developer excluded a path. The log can be switched off in the configuration.</p>
+<p>Every request to the panel is logged, including page views, unless the developer excluded a path. The log can be switched off in the configuration. To see the values before and after a change, open the change history (section 10.9).</p>
 <h3>10.6 Your own account</h3>
 <figure><p><img src="images/journeys/setting.png" alt="The setting page"></p><figcaption>User menu → Setting</figcaption></figure>
 <table class="numbered"><thead><tr><th>#</th>
@@ -767,7 +790,7 @@
 </tr>
 </tbody></table>
 <h3>10.7 What a limited user sees</h3>
-<figure><p><img src="images/journeys/editor-sidebar.png" alt="An editor's view"></p><figcaption>The editor created above, after opening Admin → Users by typing the address</figcaption></figure>
+<figure><p><img src="images/journeys/editor-sidebar.png" alt="An editor&#39;s view"></p><figcaption>The editor created above, after opening Admin → Users by typing the address</figcaption></figure>
 <table class="numbered"><thead><tr><th>#</th>
 <th>What it is</th>
 </tr>
@@ -785,6 +808,115 @@
 <td><strong>User menu</strong> – Setting and Logout are always available.</td>
 </tr>
 </tbody></table>
+<h3>10.8 User hierarchy</h3>
+<figure><p><img src="images/journeys/hierarchy.png" alt="The hierarchy settings"></p><figcaption>Admin → Users → Hierarchy settings</figcaption></figure>
+<p>From 2.2.0. Users form a tree. Permissions and rows flow <strong>up</strong> to the parent, never down. In the picture, <em>North manager</em> can do everything that <em>Sales lead</em> and <em>Trainee</em> can do; <em>Trainee</em> gains nothing from the users above, and <em>South manager</em> gains nothing from the north.</p>
+<table class="numbered"><thead><tr><th>#</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>User hierarchy</strong> – the master switch. Off: the panel ignores the tree, the role levels and the other switches.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Inherit permissions</strong> – a parent also has the permissions of the users below. The administrator role never flows up.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Inherit grid rows</strong> – a parent also sees the rows of the users below, on the pages that the developer gave an owner (section 11).</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Limit users page</strong> – users who are not administrators manage only themselves and the users below them.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Save</strong> – 2 to 4 are defaults for everyone; the user form can change them for one user.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>User tree</strong> – who is under whom. Click a name to edit the user and choose another parent; everyone below moves along.</td>
+</tr>
+</tbody></table>
+<p><strong>Turn it on after an update</strong></p>
+<ol>
+<li><strong>Admin → Roles</strong>: give each role a <strong>Level</strong>, for example <em>Manager</em> 50 and <em>Staff</em> 10. All roles start at 0.</li>
+<li><strong>Admin → Users</strong>: edit the users and choose their <strong>Parent</strong>.</li>
+<li><strong>Admin → Users → Hierarchy settings</strong>: set <strong>User hierarchy</strong> to <strong>On</strong> and press <strong>Save</strong>.</li>
+</ol>
+<p>New installs have it on from the start.</p>
+<p><strong>Who may manage whom.</strong> Users who are not administrators cannot create or change a user above their own level, or a role at or above it. They can give only the roles below their level or the roles they have themselves, and they cannot change their own roles. The forms offer only what is allowed.</p>
+<blockquote class="callout remember"><p><strong>Remember:</strong> When you delete a user, the users below move one level up. The user at the top cannot be deleted while the hierarchy is on.</p>
+</blockquote>
+<h3>10.9 Change history</h3>
+<figure><p><img src="images/journeys/history.png" alt="One entry of the change history"></p><figcaption>Admin → Change history → one entry</figcaption></figure>
+<p>From 2.2.0. The list shows every record that was created, changed or deleted in the panel, with the user and the time. Open an entry to see the values and to put them back. Only the administrator role can open this page.</p>
+<table class="numbered"><thead><tr><th>#</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>What happened</strong> – created, changed or deleted, and which record. The line below shows when, who, the IP address and the page.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Before and after</strong> – one row per field that changed.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Roll back this change</strong> – puts the old values of this one record back.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Changed in the same request</strong> – the other records that were changed by the same click, here the user&#39;s roles.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Roll back the whole request</strong> – puts all of them back. Use this for a deleted user or role; only this brings back its roles and permissions.</td>
+</tr>
+</tbody></table>
+<p>If a value changed again later, the page lists it and asks before it overwrites it. A rollback is recorded too, so you can undo it the same way.</p>
+<blockquote class="callout remember"><p><strong>Remember:</strong> Passwords, two-factor secrets and tokens are never kept in the history; the entry shows only that they changed. A deleted user comes back with a random password, so set a new one.</p>
+</blockquote>
+<blockquote class="callout remember"><p><strong>Remember:</strong> Changes made outside the panel, for example by the website or directly in the database, are not in the history.</p>
+</blockquote>
+<h3>10.10 User manuals and Panel settings</h3>
+<figure><p><img src="images/journeys/panel-settings.png" alt="The panel settings"></p><figcaption>Admin → Panel settings</figcaption></figure>
+<p>Every page has a short manual under its content; the <strong>?</strong> button in the top bar opens it. On this page you choose which manuals are shown, for every user.</p>
+<table class="numbered"><thead><tr><th>#</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>Manuals</strong> – show or hide all manuals.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Language</strong> – English, Bangla or both.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Super Admin pages</strong> and <strong>Project pages</strong> – show or hide the manuals of the panel (and its extensions) and those of your own application separately. From 2.2.0.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Pages without a manual</strong> – tick single pages that show none.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Save</strong> – applies to every user at once.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Other settings</strong> – the template of the panel and two-factor login.</td>
+</tr>
+</tbody></table>
+<blockquote class="callout tip"><p><strong>Tip:</strong> Your staff know the panel but not your application? Hide the Super Admin pages and keep the project pages.</p>
+</blockquote>
 <h2 id="11-for-developers">11. For developers</h2>
 <p>This section is for the person who builds the pages. The whole panel comes from one package; you write a controller per resource and the list, form and detail pages in sections 5 – 9 appear. The reference is <code>docs/user-manual.md</code> (sections 7 – 11); this section shows the journeys.</p>
 <p><strong>Your first page in four steps</strong></p>
@@ -936,8 +1068,8 @@
 </tr>
 <tr>
 <td>Switch the look</td>
-<td><code>config/admin.php</code></td>
-<td><code>&#39;template&#39; =&gt; &#39;tailwind-light&#39;</code> or <code>&#39;super-admin-template-1&#39;</code>, then <code>php artisan view:clear</code></td>
+<td>Admin &gt; Templates</td>
+<td>Click <strong>Activate</strong> on a template card (or <code>php artisan admin:template bootstrap-classic</code>; default in <code>config/admin.php</code>)</td>
 </tr>
 </tbody></table>
 <p>A row action and a batch action:</p>
@@ -975,15 +1107,18 @@ class Archive extends BatchAction
     }
 }
 </code></pre>
-<p><strong>Testing what you built.</strong> The panel&#39;s own test style is BrowserKit with Pest: sign in with <code>$this-&gt;be(Administrator::first(), &#39;admin&#39;)</code>, then <code>$this-&gt;visit(&#39;admin/posts&#39;)-&gt;see(&#39;Posts&#39;)</code>, <code>-&gt;submitForm(&#39;Submit&#39;, [&#39;title&#39; =&gt; &#39;Hello&#39;])-&gt;seePageIs(&#39;admin/posts&#39;)</code>. The package&#39;s suite (819 tests) is a catalogue of examples: <code>vendor/super-admin-org/super-admin/tests/Feature</code>.</p>
+<p><strong>Testing what you built.</strong> The panel&#39;s own test style is BrowserKit with Pest: sign in with <code>$this-&gt;be(Administrator::first(), &#39;admin&#39;)</code>, then <code>$this-&gt;visit(&#39;admin/posts&#39;)-&gt;see(&#39;Posts&#39;)</code>, <code>-&gt;submitForm(&#39;Submit&#39;, [&#39;title&#39; =&gt; &#39;Hello&#39;])-&gt;seePageIs(&#39;admin/posts&#39;)</code>. The package&#39;s suite (over 1,000 tests) is a catalogue of examples: <code>vendor/super-admin-org/super-admin/tests/Feature</code>.</p>
 <blockquote class="callout tip"><p><strong>Tip:</strong> Keep the generated structure: one controller per resource, routes in <code>app/Admin/routes.php</code>, assets and navbar in <code>app/Admin/bootstrap.php</code>. Everything in this guide assumes it, and so does <code>php artisan admin:*</code>.</p>
+</blockquote>
+<blockquote class="callout tip"><p><strong>Tip:</strong> Should users see only their own rows, and managers also the rows of their team? Add an <code>admin_user_id</code> column to the table and <code>use OwnedByAdminUser;</code> to the model. It works while the user hierarchy is on (section 10.8); <a href="https://super-admin.org/laravel/user-hierarchy/">User hierarchy</a> shows the code.</p>
 </blockquote>
 <blockquote class="callout remember"><p><strong>Remember:</strong> Permission paths are matched against the route, so a resource registered as <code>posts</code> is protected by <code>/posts*</code>. Name routes consistently and the permissions stay simple.</p>
 </blockquote>
 <h2 id="12-for-the-project-team">12. For the project team</h2>
 <p><strong>Install (10 minutes).</strong> <code>composer require super-admin-org/super-admin</code>, publish with <code>php artisan vendor:publish --provider=&quot;SuperAdmin\Admin\AdminServiceProvider&quot;</code>, add the <code>admin</code> disk to <code>config/filesystems.php</code> (the manual&#39;s installation section shows it), run <code>php artisan admin:install</code>, open <code>/admin</code>, sign in with <strong>admin / admin</strong>, change the password.</p>
 <p><strong>Test accounts.</strong> The installer creates one user, <code>admin</code> (role <em>administrator</em>). For acceptance tests create one user per role as in section 10 (the demo used <code>editor1</code> with the <em>Editor</em> role) and keep the list in your test plan. Never test with the administrator account only: it skips every permission check.</p>
-<p><strong>Update.</strong> <code>composer update super-admin-org/super-admin</code>, then <code>php artisan vendor:publish --tag=super-admin-assets --force</code> and <code>php artisan view:clear</code>. Skipping the second command is the usual cause of a broken-looking panel after an update.</p>
+<p><strong>Update.</strong> <code>composer update &quot;super-admin-org/*&quot;</code>, then <code>php artisan admin:upgrade</code>, which publishes the assets, runs the migrations and clears the view cache. Skipping the second command is the usual cause of a broken-looking panel after an update.</p>
+<p><strong>Once, when you come from a version before 2.2.0.</strong> <code>php artisan admin:manual --menu</code> and <code>php artisan admin:history --menu</code> add the new menu items. <code>php artisan admin:redact-log</code> masks the passwords that older versions left in the operation log; it cannot be undone, so look first with <code>--dry-run</code>. Also change those passwords if other people could read the log. The user hierarchy stays off until you turn it on (section 10.8).</p>
 <p><strong>Deployment checklist.</strong></p>
 <ul>
 <li><input disabled="" type="checkbox"> <code>APP_URL</code> matches the address users type (uploads are linked from it).</li>
@@ -991,10 +1126,12 @@ class Archive extends BatchAction
 <li><input disabled="" type="checkbox"> The <code>admin</code> disk points to a writable folder that the web server serves (<code>public/uploads</code>).</li>
 <li><input disabled="" type="checkbox"> <code>php artisan config:cache</code> and <code>view:cache</code> after the deploy; <code>view:clear</code> after a template switch.</li>
 <li><input disabled="" type="checkbox"> The default password is changed and <code>auth.throttle_logins</code> is on.</li>
-<li><input disabled="" type="checkbox"> Operation log enabled (or deliberately disabled in <code>config/admin.php</code>).</li>
+<li><input disabled="" type="checkbox"> Operation log and change history enabled (or deliberately disabled in <code>config/admin.php</code>).</li>
+<li><input disabled="" type="checkbox"> <code>history.trash_disk</code> is a private disk, so deleted uploads are not reachable from the web.</li>
+<li><input disabled="" type="checkbox"> With the user hierarchy on: every role has a level and every user the right parent.</li>
 <li><input disabled="" type="checkbox"> Assets published (<code>public/vendor/super-admin</code> exists and is current).</li>
 </ul>
-<p><strong>Test report for this guide.</strong> Every journey in sections 3 – 10 was run in a browser against the demo copy (Laravel 13, PHP 8.3, SQLite, Tailwind Light template) with an automated script, and the package&#39;s suite (819 tests) passed. Two defects found while writing were fixed in the package:</p>
+<p><strong>Test report for this guide.</strong> Every journey in sections 3 – 10 was run in a browser against the demo copy (Laravel 13, PHP 8.3, SQLite, Tailwind Light template) with an automated script, and the package&#39;s suite (819 tests) passed. The pictures of sections 10.1, 10.2 and 10.8 – 10.10 were taken with 2.2.0 on Laravel 12. Two defects found while writing were fixed in the package:</p>
 <table>
 <thead>
 <tr>
@@ -1061,7 +1198,7 @@ class Archive extends BatchAction
 </tr>
 <tr>
 <td>The panel looks unstyled after an update.</td>
-<td>Assets not republished (section 12, <em>Update</em>).</td>
+<td><code>php artisan admin:upgrade</code> was not run (section 12, <em>Update</em>).</td>
 </tr>
 <tr>
 <td>Can I use the panel on a phone?</td>
@@ -1069,7 +1206,23 @@ class Archive extends BatchAction
 </tr>
 <tr>
 <td>Where is the audit trail?</td>
-<td><strong>Admin → Operation log</strong> (section 10.5).</td>
+<td><strong>Admin → Operation log</strong> for who opened or sent what (section 10.5), <strong>Admin → Change history</strong> for the values before and after (section 10.9).</td>
+</tr>
+<tr>
+<td>Someone changed or deleted a record by mistake.</td>
+<td>An administrator opens <strong>Admin → Change history</strong>, finds the entry and rolls it back (section 10.9).</td>
+</tr>
+<tr>
+<td>A manager cannot open a page that their staff can open.</td>
+<td><strong>User hierarchy</strong> or <strong>Inherit permissions</strong> is off, or the staff member has another parent (section 10.8).</td>
+</tr>
+<tr>
+<td>I cannot give someone a role.</td>
+<td>You can give only roles below your own level, or roles you have yourself (section 10.8).</td>
+</tr>
+<tr>
+<td>How do I hide the manual under the pages?</td>
+<td><strong>Admin → Panel settings</strong> (section 10.10).</td>
 </tr>
 </tbody></table>
 <h2 id="14-tips-collected">14. Tips collected</h2>
@@ -1085,9 +1238,11 @@ class Archive extends BatchAction
 </blockquote>
 <blockquote class="callout remember"><p><strong>Remember:</strong> Permission paths start with a slash and may end with <code>*</code>; <code>GET:</code> in front limits them to reading.</p>
 </blockquote>
-<blockquote class="callout remember"><p><strong>Remember:</strong> Deletions are final unless the developer enabled soft deletes; the operation log keeps who and when, not the data.</p>
+<blockquote class="callout remember"><p><strong>Remember:</strong> Only an administrator can bring a deleted record back, from the change history. It covers what was deleted in the panel from 2.2.0 on.</p>
 </blockquote>
-<blockquote class="callout remember"><p><strong>Remember:</strong> After an update, republish the assets and clear the view cache; after a template switch, clear the view cache.</p>
+<blockquote class="callout remember"><p><strong>Remember:</strong> Permissions and rows flow up to the parent, never down.</p>
+</blockquote>
+<blockquote class="callout remember"><p><strong>Remember:</strong> After an update, run <code>php artisan admin:upgrade</code>; after a template switch, clear the view cache.</p>
 </blockquote>
 
 </div>

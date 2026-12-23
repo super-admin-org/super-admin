@@ -119,7 +119,7 @@ class TwoFactor
      */
     public function forgetMode(): void
     {
-        $this->settingModel()::query()->where('key', self::SETTING_KEY)->delete();
+        $this->settingModel()::query()->where('key', self::SETTING_KEY)->get()->each->delete();
     }
 
     /**

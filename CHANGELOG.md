@@ -2,6 +2,30 @@
 
 Documentation: https://super-admin.org/laravel/
 
+## v2.2.0 - 2026-12-23
+
+### Security
+
+- Passwords, two-factor codes, recovery codes, tokens and API keys are always masked in the operation log. Earlier versions hid `password` but stored `password_confirmation` as plain text. Run `php artisan admin:redact-log` once to mask what is already stored (`--dry-run` only counts); it cannot be undone. Add your own secret fields to `sensitive_fields` in `config/admin.php`.
+- Typed passwords are no longer kept in the session when a form or the login fails validation.
+- The user form and the user settings no longer put the stored password hash in the page. The password is empty when editing; leave it empty to keep the current one.
+
+### Added
+
+- Admin > Change history (`auth/history`), for administrators only: the old and new values of every record created, changed or deleted in the panel, with role and permission links. Roll back one change or a whole request; when a value changed again later, the page lists it and asks first. A rollback is recorded too.
+- A user hierarchy: every user has a parent, and what a user may do flows up to the users above, never down. The `administrator` role never flows up. New users are children of user 1 by default; deleting a user moves the children one level up; loops are refused.
+- Admin > Users has Hierarchy settings for administrators: the master switch, and the defaults for inheriting permissions, inheriting grid rows and limiting the users page. Each user can have values of their own in the user form, which also lists the inherited permissions with the user each one comes from.
+- `use OwnedByAdminUser;` on a model limits its rows in the panel to their owner and the users above: lists, exports, forms, detail pages, deletes and row actions. The owner is kept in `admin_user_id`, or in the column named by `$ownerColumn`.
+- Roles have a level. While the hierarchy is on, users who are not administrators cannot create, change or delete users and roles above their own level, and give only roles below it (or their own) and permissions they have.
+- The hierarchy is on for new installs and off for existing ones. `php artisan admin:hierarchy` shows and changes the switches. Two migrations add the columns, which `php artisan admin:upgrade` runs.
+- Admin > Panel settings shows or hides the manuals of the Super Admin pages (the panel and its extensions) and of the project pages separately, and lists the two kinds of pages apart. The defaults are `manual.groups` in `config/admin.php`; on the command line, `php artisan admin:manual --super-admin=hide --project=show`.
+- Uploads deleted in the panel move to a private trash (`history.trash_disk`), so a rollback can restore them.
+- `php artisan admin:history` shows the size of the history, `--prune=DAYS` deletes old entries and their files, `--menu` adds the menu item to existing installs. Entries are kept forever by default. The table needs a migration, which `php artisan admin:upgrade` runs.
+
+### Known limits
+
+- Changes made with `DB::`, bulk query updates or the console are not in the change history. Passwords and other secrets are never kept, so a rollback cannot restore them.
+
 ## v2.1.0 - 2026-12-21
 
 ### Added

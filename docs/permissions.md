@@ -160,6 +160,10 @@ use SuperAdmin\Admin\Auth\Database\Menu;
 Menu::where('uri', 'helpers/scaffold')->update(['is_visible' => false]);
 ```
 
+## Parent and Child Users
+
+Users can form a tree, in which a parent also has the permissions of the users below them, and sees their rows. Roles have levels, so a lower role cannot create a higher one. See [User Hierarchy](user-hierarchy.md). Available from 2.2.0.
+
 ## Operation Log
 
 All admin actions are logged to the `admin_operation_log` table. Configure in `config/admin.php`:
@@ -174,3 +178,5 @@ All admin actions are logged to the `admin_operation_log` table. Configure in `c
     ],
 ],
 ```
+
+Passwords, two-factor codes, tokens and API keys are always masked, also without `secret_fields`. To see the old and new values of what changed, and roll a change back, use the [change history](change-history.md).

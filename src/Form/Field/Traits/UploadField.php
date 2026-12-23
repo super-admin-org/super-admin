@@ -6,6 +6,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Form;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -31,6 +32,13 @@ trait UploadField
      * @var Filesystem
      */
     protected $storage = '';
+
+    /**
+     * Name of the storage disk.
+     *
+     * @var string|null
+     */
+    protected $diskName;
 
     /**
      * If use unique name to store upload file.
@@ -273,6 +281,7 @@ trait UploadField
     {
         try {
             $this->storage = Storage::disk($disk);
+            $this->diskName = $disk;
         } catch (\Exception $exception) {
             if (! array_key_exists($disk, config('filesystems.disks'))) {
                 admin_error(
@@ -560,7 +569,7 @@ trait UploadField
         }
 
         if (! empty($this->original) && $this->storage->exists($this->original)) {
-            $this->storage->delete($this->original);
+            Admin::history()->deleteFile($this->storage, $this->diskName, $this->original);
         }
     }
 

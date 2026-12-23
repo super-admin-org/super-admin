@@ -27,7 +27,7 @@ class PanelController extends Controller
                 'enabled' => $manuals->enabled(),
                 'language' => $manuals->language(),
                 'hidden' => $manuals->hidden(),
-                'pages' => $manuals->pages(),
+                'groups' => $this->groups($manuals),
                 'languages' => $this->languages(),
                 'isStored' => $manuals->isStored(),
                 'locked' => ! $manuals->panelEnabled() || ! $manuals->canStore(),
@@ -46,6 +46,8 @@ class PanelController extends Controller
 
         $validated = $request->validate([
             'manual' => ['required', Rule::in(['0', '1'])],
+            'manual_super_admin' => ['nullable', Rule::in(['0', '1'])],
+            'manual_project' => ['nullable', Rule::in(['0', '1'])],
             'manual_language' => ['required', 'string', Rule::in(ManualManager::LANGUAGES)],
             'manual_hidden' => ['nullable', 'array'],
             'manual_hidden.*' => ['string', Rule::in(array_keys($manuals->pages()))],
@@ -54,7 +56,15 @@ class PanelController extends Controller
             'manual_hidden.*.in' => admin_text('panel.unknown_page'),
         ]);
 
-        $manuals->save($validated['manual'] === '1', $validated['manual_language'], $validated['manual_hidden'] ?? []);
+        $groups = [];
+
+        foreach (ManualManager::GROUPS as $group) {
+            if (isset($validated['manual_'.$group])) {
+                $groups[$group] = $validated['manual_'.$group] === '1';
+            }
+        }
+
+        $manuals->save($validated['manual'] === '1', $validated['manual_language'], $validated['manual_hidden'] ?? [], $groups);
 
         admin_toastr(admin_text('panel.saved'));
 
@@ -87,6 +97,22 @@ class PanelController extends Controller
         }
 
         return redirect()->route('admin.auth.panel.index');
+    }
+
+    /**
+     * The pages with their titles, by kind of page, and whether that kind shows its manuals.
+     *
+     * @return array<string, array{enabled: bool, pages: array<string, string>}>
+     */
+    protected function groups(ManualManager $manuals): array
+    {
+        $groups = [];
+
+        foreach ($manuals->groupedPages() as $group => $pages) {
+            $groups[$group] = ['enabled' => $manuals->groupEnabled($group), 'pages' => $pages];
+        }
+
+        return $groups;
     }
 
     /**

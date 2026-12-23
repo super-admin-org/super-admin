@@ -18,9 +18,10 @@ class Administrator extends Model implements AuthenticatableContract
 {
     use Authenticatable;
     use DefaultDatetimeFormat;
+    use HasHierarchy;
     use HasPermissions;
 
-    protected $fillable = ['username', 'password', 'name', 'avatar'];
+    protected $fillable = ['username', 'password', 'name', 'avatar', 'parent_id'];
 
     /**
      * Never serialize the two-factor secret or the recovery code hashes (grid export, JSON).

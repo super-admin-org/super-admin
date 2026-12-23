@@ -11,8 +11,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use InvalidArgumentException;
 use SuperAdmin\Admin\Auth\Database\Menu;
+use SuperAdmin\Admin\Auth\Hierarchy;
 use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
 use SuperAdmin\Admin\Controllers\AuthController;
+use SuperAdmin\Admin\History\ChangeHistory;
 use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Manual\Manual;
 use SuperAdmin\Admin\Manual\ManualManager;
@@ -32,7 +34,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '2.1.0';
+    public const VERSION = '2.2.0';
 
     /**
      * @var Navbar
@@ -335,12 +337,16 @@ class Admin
             /* @var \Illuminate\Support\Facades\Route $router */
             $router->namespace('\SuperAdmin\Admin\Controllers')->group(function ($router) {
                 /* @var \Illuminate\Routing\Router $router */
+                $router->put('auth/users/hierarchy', 'UserController@updateHierarchy')->name('admin.auth.users.hierarchy');
                 $router->resource('auth/users', 'UserController')->names('admin.auth.users');
                 $router->resource('auth/roles', 'RoleController')->names('admin.auth.roles');
                 $router->resource('auth/permissions', 'PermissionController')->names('admin.auth.permissions');
                 $router->resource('auth/menu', 'MenuController', ['except' => ['create']])->names('admin.auth.menu');
                 $router->put('auth/menu/{menu}/visibility', 'MenuController@visibility')->name('admin.auth.menu.visibility');
                 $router->resource('auth/logs', 'LogController', ['only' => ['index', 'destroy']])->names('admin.auth.logs');
+                $router->get('auth/history', 'HistoryController@index')->name('admin.auth.history.index');
+                $router->get('auth/history/{history}', 'HistoryController@show')->name('admin.auth.history.show');
+                $router->post('auth/history/{history}/rollback', 'HistoryController@rollback')->name('admin.auth.history.rollback');
                 $router->get('auth/templates', 'TemplateController@index')->name('admin.auth.templates.index');
                 $router->put('auth/templates', 'TemplateController@update')->name('admin.auth.templates.update');
                 $router->delete('auth/templates', 'TemplateController@destroy')->name('admin.auth.templates.destroy');
@@ -460,6 +466,22 @@ class Admin
     public static function upgrade(): Upgrade
     {
         return app(Upgrade::class);
+    }
+
+    /**
+     * The user tree: who is above whom, what flows up, and who may manage whom.
+     */
+    public static function hierarchy(): Hierarchy
+    {
+        return app(Hierarchy::class);
+    }
+
+    /**
+     * The change history: what changed in the panel, by whom, and rolling it back.
+     */
+    public static function history(): ChangeHistory
+    {
+        return app(ChangeHistory::class);
     }
 
     /**

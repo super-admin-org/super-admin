@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
+use SuperAdmin\Admin\Auth\SensitiveData;
 use SuperAdmin\Admin\Facades\Admin;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
@@ -70,7 +71,7 @@ class Pjax
             'line' => $exception->getLine(),
         ]);
 
-        return back()->withInput()->withErrors($error, 'exception');
+        return back()->withInput(SensitiveData::strip((array) request()->input()))->withErrors($error, 'exception');
     }
 
     /**

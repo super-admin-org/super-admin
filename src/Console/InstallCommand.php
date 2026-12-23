@@ -64,6 +64,9 @@ class InstallCommand extends Command
 
         if ($userModel::count() == 0) {
             $this->call('db:seed', ['--class' => AdminTablesSeeder::class]);
+
+            // Existing installs keep the hierarchy off until an administrator turns it on.
+            Admin::hierarchy()->saveSettings(['enable' => true, 'permissions' => true, 'rows' => true, 'users' => true]);
         }
     }
 

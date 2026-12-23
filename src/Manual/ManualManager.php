@@ -34,6 +34,17 @@ class ManualManager
     public const SETTING_HIDDEN = 'manual_hidden';
 
     /**
+     * The two kinds of pages, whose manuals are shown or hidden separately:
+     * those of the panel and its extensions, and those of the application.
+     * The setting of each is stored under `manual_` and its name.
+     */
+    public const GROUP_PANEL = 'super_admin';
+
+    public const GROUP_PROJECT = 'project';
+
+    public const GROUPS = [self::GROUP_PANEL, self::GROUP_PROJECT];
+
+    /**
      * The website with the full manual.
      */
     public const SITE = 'https://super-admin.org/';
@@ -266,7 +277,7 @@ class ManualManager
 
         $page = $this->pageOf();
 
-        if ($page === '' || in_array($page, $this->hidden(), true)) {
+        if ($page === '' || in_array($page, $this->hidden(), true) || ! $this->groupEnabled($this->groupOf($page, request()->route()))) {
             return null;
         }
 
@@ -389,6 +400,39 @@ class ManualManager
     }
 
     /**
+     * Whether the manuals of a kind of pages are shown, while the manuals are on.
+     */
+    public function groupEnabled(string $group): bool
+    {
+        $stored = $this->normalizeEnable($this->stored()[$this->groupSetting($group)] ?? null);
+
+        return $stored ?? $this->normalizeEnable(config('admin.manual.groups.'.$group, true)) ?? true;
+    }
+
+    /**
+     * The kind of a page: the panel's own pages and those of its extensions,
+     * or a page of the application. The list, form and detail page of a
+     * resource are of the same kind, also when an extension wrote the manual
+     * of one of them and its controllers are copied into the application.
+     */
+    public function groupOf(string $page, mixed $route = null): string
+    {
+        $page = $this->cleanPage($page);
+
+        $resource = preg_replace('#/(form|show)$#', '', $page);
+
+        foreach ([$page, $resource, $resource.'/form', $resource.'/show'] as $name) {
+            if (isset($this->extensionManuals[$name]) || BuiltInManuals::get($name)) {
+                return self::GROUP_PANEL;
+            }
+        }
+
+        return $route instanceof Route && str_starts_with(ltrim($route->getActionName(), '\\'), 'SuperAdmin\\')
+            ? self::GROUP_PANEL
+            : self::GROUP_PROJECT;
+    }
+
+    /**
      * The language of the manuals: english, bangla or both.
      */
     public function language(): string
@@ -457,8 +501,9 @@ class ManualManager
      * Save the settings chosen on Admin > Panel settings.
      *
      * @param  array<int, string>  $hidden
+     * @param  array<string, bool>  $groups  By kind of page; one left out keeps its setting
      */
-    public function save(bool $enable, string $language, array $hidden): void
+    public function save(bool $enable, string $language, array $hidden, array $groups = []): void
     {
         $model = $this->settingModel();
         $values = [
@@ -466,6 +511,10 @@ class ManualManager
             self::SETTING_LANGUAGE => $this->normalizeLanguage($language) ?? 'english',
             self::SETTING_HIDDEN => json_encode($this->cleanPages($hidden)),
         ];
+
+        foreach (self::GROUPS as $group) {
+            $values[$this->groupSetting($group)] = ($groups[$group] ?? $this->groupEnabled($group)) ? '1' : '0';
+        }
 
         foreach ($values as $key => $value) {
             $model::query()->updateOrCreate(['key' => $key], ['value' => $value]);
@@ -480,7 +529,9 @@ class ManualManager
     public function forget(): void
     {
         $this->settingModel()::query()
-            ->whereIn('key', [self::SETTING_ENABLE, self::SETTING_LANGUAGE, self::SETTING_HIDDEN])
+            ->whereIn('key', $this->settingKeys())
+            ->get()
+            ->each
             ->delete();
 
         request()->attributes->remove(self::STORED);
@@ -495,7 +546,18 @@ class ManualManager
      */
     public function pages(): array
     {
+        return array_merge(...array_values($this->groupedPages()));
+    }
+
+    /**
+     * The pages that can show a manual, with their names, by kind of page.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function groupedPages(): array
+    {
         $pages = [];
+        $routes = [];
 
         foreach (array_keys(BuiltInManuals::all()) as $page) {
             $pages[$page] = $this->titleOf($page);
@@ -512,12 +574,19 @@ class ManualManager
 
             $page = $this->pageOf($route);
 
-            if ($page !== '' && ! str_starts_with($page, '_') && ! isset($pages[$page])) {
-                $pages[$page] = $this->titleOf($page);
+            if ($page !== '' && ! str_starts_with($page, '_')) {
+                $pages[$page] ??= $this->titleOf($page);
+                $routes[$page] ??= $route;
             }
         }
 
-        return $pages;
+        $grouped = array_fill_keys(self::GROUPS, []);
+
+        foreach ($pages as $page => $title) {
+            $grouped[$this->groupOf($page, $routes[$page] ?? null)][$page] = $title;
+        }
+
+        return $grouped;
     }
 
     /**
@@ -526,6 +595,22 @@ class ManualManager
     public function userCan(string $method, string $page): bool
     {
         return Admin::twoFactor()->userCan($method, $page);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function settingKeys(): array
+    {
+        return array_merge(
+            [self::SETTING_ENABLE, self::SETTING_LANGUAGE, self::SETTING_HIDDEN],
+            array_map([$this, 'groupSetting'], self::GROUPS)
+        );
+    }
+
+    protected function groupSetting(string $group): string
+    {
+        return 'manual_'.$group;
     }
 
     /**
@@ -570,7 +655,7 @@ class ManualManager
         if ($this->panelEnabled() && $this->canStore()) {
             try {
                 $rows = $this->settingModel()::query()
-                    ->whereIn('key', [self::SETTING_ENABLE, self::SETTING_LANGUAGE, self::SETTING_HIDDEN])
+                    ->whereIn('key', $this->settingKeys())
                     ->pluck('value', 'key')
                     ->all();
 
