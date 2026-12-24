@@ -100,7 +100,7 @@
 </ul></nav>
 <main>
 <h1>Super Admin – User Manual and Developer Guide</h1>
-<p>Version 2.2.0 · December 2026 · Package <code>super-admin-org/super-admin</code> · MIT licence</p>
+<p>Version 2.2.1 · December 2026 · Package <code>super-admin-org/super-admin</code> · MIT licence</p>
 <p>Super Admin is an administrative interface builder for Laravel. You describe a grid, a form, a detail page or a tree in PHP, and the package renders a complete admin panel around it: authentication, roles and permissions, a sidebar menu editor, an operation log, file uploads, exports, and two UI templates (Tailwind Light and Classic Bootstrap 5).</p>
 <p>This document is written for two readers:</p>
 <ul>
@@ -182,7 +182,7 @@
 <tr>
 <td>Dec 2026</td>
 <td><strong>v2.2.0</strong></td>
-<td>User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages.</td>
+<td>User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages. v2.2.1 hides the manuals of project pages by default.</td>
 </tr>
 </tbody></table>
 <h3 id="1-1-what-is-in-the-repository">1.1 What is in the repository</h3>
@@ -439,7 +439,7 @@ php artisan admin:redact-log       # Mask the passwords that older versions left
 </tr>
 <tr>
 <td><code>manual.enable</code>, <code>language</code>, <code>groups</code>, <code>hidden</code>, <code>panel</code></td>
-<td><code>true</code>, <code>english</code>, both groups on, <code>[]</code>, <code>true</code></td>
+<td><code>true</code>, <code>english</code>, Super Admin pages on and project pages off, <code>[]</code>, <code>true</code></td>
 <td>User manual under each page (section 6.11). Admin &gt; Panel settings overrides it</td>
 </tr>
 <tr>
@@ -631,7 +631,7 @@ php artisan admin:redact-log       # Mask the passwords that older versions left
 <p>Entries are kept forever, until someone runs <code>php artisan admin:history --prune=365</code>. Details: <a href="change-history.md">Change history and rollback</a>.</p>
 <h3 id="6-11-user-manuals-and-panel-settings">6.11 User manuals and Panel settings</h3>
 <p><img src="images/journeys/panel-settings.png" alt="Panel settings"></p>
-<p>Each page has a short manual under its content, and the <strong>?</strong> button in the top bar opens it. <strong>Admin &gt; Panel settings</strong> shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the <strong>Super Admin pages</strong> (the panel and its extensions) and the <strong>Project pages</strong> (your own application) have separate switches, so you can keep the manuals of your own pages and hide the rest.</p>
+<p>The pages of the panel and its extensions have a short manual under their content, and the <strong>?</strong> button in the top bar opens it. <strong>Admin &gt; Panel settings</strong> shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the <strong>Super Admin pages</strong> (the panel and its extensions) and the <strong>Project pages</strong> (your own application) have separate switches. The project pages are hidden by default (from 2.2.1); set them to <strong>Show</strong> when you want the manuals on your own pages too.</p>
 <hr>
 <h2 id="7-developer-quick-start">7. Developer quick start</h2>
 <p>After <code>admin:install</code> the application has:</p>

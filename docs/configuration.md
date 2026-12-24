@@ -122,7 +122,7 @@ Make sure to configure the corresponding disk in `config/filesystems.php`:
 
 ## User Manual
 
-Since 2.1.0. Each page shows a short manual under its content. Administrators change these values on **Admin > Panel settings**, unless `panel` is `false`; the values here apply until then. See [User manual for your pages](https://super-admin.org/laravel/user-manual/).
+Since 2.1.0. The pages of the panel and its extensions show a short manual under their content; the pages of your application show one when you turn it on. Administrators change these values on **Admin > Panel settings**, unless `panel` is `false`; the values here apply until then. See [User manual for your pages](https://super-admin.org/laravel/user-manual/).
 
 ```php
 'manual' => [
@@ -130,7 +130,7 @@ Since 2.1.0. Each page shows a short manual under its content. Administrators ch
     'language' => env('ADMIN_MANUAL_LANGUAGE', 'english'), // english, bangla or both
     'groups'   => [                 // Since 2.2.0
         'super_admin' => true,      // The pages of the panel and its extensions
-        'project'     => true,      // The pages of your application
+        'project'     => false,     // The pages of your application; hidden by default since 2.2.1
     ],
     'hidden'   => [],               // Pages without a manual, such as 'auth/users' or 'posts'
     'panel'    => true,             // false locks these settings in the panel

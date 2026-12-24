@@ -139,12 +139,13 @@ These things behave differently after the update:
 - The password field is empty when you edit a user. Leave it empty to keep the current password. A user controller of your own keeps working, but it still puts the stored password hash in the page: copy the password fields and the `saving` callback from the package's `UserController`.
 - Typed passwords are not filled in again after a validation error.
 - Uploads deleted in the panel move to `admin-trash` on the `local` disk instead of being deleted. `php artisan admin:history --prune=DAYS` empties it, or set `history.trash_disk` to `null`.
+- **The user manuals show only on the Super Admin pages** from 2.2.1: the panel and its extensions. For the pages of your application too, set **Project pages** to **Show** in **Admin > Panel settings**, or run `php artisan admin:manual --project=show`. A choice saved with 2.2.0 stays.
 
 ## Upgrading to 2.1
 
 2.1 has no breaking changes. It has one migration, the `is_visible` column of the `admin_menu` table; `php artisan admin:upgrade` runs it. Until then the menu works as before, without the show/hide switches. Two things look different after the update:
 
-- **Every page has a user manual at the bottom.** It is in English until you choose Bangla or both. To show none, run `php artisan admin:manual --hide`, switch it off in **Admin > Panel settings**, or add `'manual' => ['enable' => false]` to `config/admin.php`. (`ADMIN_MANUAL` in `.env` works only after you copy the `manual` section from the package's `config/admin.php`.)
+- **Pages have a user manual at the bottom.** From 2.2.1 these are only the Super Admin pages, until you turn on those of your application. The manual is in English until you choose Bangla or both. To show none, run `php artisan admin:manual --hide`, switch it off in **Admin > Panel settings**, or add `'manual' => ['enable' => false]` to `config/admin.php`. (`ADMIN_MANUAL` in `.env` works only after you copy the `manual` section from the package's `config/admin.php`.)
 - **The footer and the login page link to super-admin.org** instead of GitHub.
 
 Update the extensions too: their pages have manuals of their own from the releases of 2026-12-21 (for example log-viewer v1.4.0). If you published views to `resources/views/vendor/admin/`, compare your copy of `content.blade.php` with the package's: an older copy shows no manual. See https://super-admin.org/laravel/user-manual/ for all options.

@@ -70,11 +70,11 @@ php artisan admin:generate-menu
 # Show the current manual settings
 php artisan admin:manual
 
-# Show or hide the manuals on every page
+# Show or hide all manuals
 php artisan admin:manual --show
 php artisan admin:manual --hide
 
-# Only the panel's own pages and extensions, or only the pages of your application
+# Only the panel's own pages and extensions, or only the pages of your application (hidden by default)
 php artisan admin:manual --super-admin=hide
 php artisan admin:manual --project=show
 

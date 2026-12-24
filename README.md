@@ -57,7 +57,7 @@
 - **Change History** - Old and new values of every record changed in the panel, with rollback
 - **Menu Management** - Sidebar menu with drag-and-drop ordering
 - **Templates** - Tailwind Light (default) and Bootstrap Classic, switchable from Admin > Templates
-- **User Manual** - Help on every page in English and Bangla, with steps marked on the page; set on Admin > Panel settings
+- **User Manual** - Help on the pages of the panel, and on your own pages if you want, in English and Bangla, with steps marked on the page; set on Admin > Panel settings
 - **Widgets** - Box, Tab, Table, InfoBox, Collapse, Alert, Carousel, and more
 - **Extension System** - 12 official extensions that follow the active template
 - **27 Artisan Commands** - Scaffolding, user management, code generation, and `admin:upgrade` to finish updates

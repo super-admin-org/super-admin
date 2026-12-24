@@ -400,13 +400,16 @@ class ManualManager
     }
 
     /**
-     * Whether the manuals of a kind of pages are shown, while the manuals are on.
+     * Whether the manuals of a kind of pages are shown, while the manuals are
+     * on. Those of the application's pages are hidden until someone asks for them.
      */
     public function groupEnabled(string $group): bool
     {
         $stored = $this->normalizeEnable($this->stored()[$this->groupSetting($group)] ?? null);
 
-        return $stored ?? $this->normalizeEnable(config('admin.manual.groups.'.$group, true)) ?? true;
+        $default = $group === self::GROUP_PANEL;
+
+        return $stored ?? $this->normalizeEnable(config('admin.manual.groups.'.$group, $default)) ?? $default;
     }
 
     /**

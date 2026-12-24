@@ -1,6 +1,6 @@
 # Super Admin – User Manual and Developer Guide
 
-Version 2.2.0 · December 2026 · Package `super-admin-org/super-admin` · MIT licence
+Version 2.2.1 · December 2026 · Package `super-admin-org/super-admin` · MIT licence
 
 Super Admin is an administrative interface builder for Laravel. You describe a grid, a form, a detail page or a tree in PHP, and the package renders a complete admin panel around it: authentication, roles and permissions, a sidebar menu editor, an operation log, file uploads, exports, and two UI templates (Tailwind Light and Classic Bootstrap 5).
 
@@ -31,7 +31,7 @@ Super Admin continues a line of Laravel admin builders that started in 2016.
 | Nov 2026 | **v2.0.0** to v2.0.3 | Laravel 8 to 13, two-factor login, `admin:upgrade` (assets and migrations after `composer update`), upgrade notice, the 12 extensions reviewed and fixed. |
 | Nov–Dec 2026 | v2.0.4 to v2.0.8 | Fixes for minified assets, flash messages and long-running servers. Lists: the header row, the checkboxes and the Action column stay visible while a wide or long list scrolls. |
 | Dec 2026 | **v2.1.0** | A user manual on every page (English and Bangla), **Admin > Panel settings**, a show/hide switch on each menu item. |
-| Dec 2026 | **v2.2.0** | User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages. |
+| Dec 2026 | **v2.2.0** | User hierarchy with role levels, change history with rollback, secrets never stored in the logs, separate manual switches for Super Admin and project pages. v2.2.1 hides the manuals of project pages by default. |
 
 ### 1.1 What is in the repository
 
@@ -180,7 +180,7 @@ All settings live in `config/admin.php`. After editing run `php artisan config:c
 | `history.enable`, `except`, `trash_disk`, `trash_directory` | `true` (`ADMIN_HISTORY`), `[]`, `local`, `admin-trash` | Change history (section 6.10) |
 | `hierarchy.enable`, `permissions`, `rows`, `users`, `root` | off after an update, on for new installs; `true`, `true`, `true`, `1` | User hierarchy (section 6.9). The switches on the Users list override it |
 | `two_factor.mode`, `panel`, `issuer`, `window`, `recovery_codes` | `optional`, `true`, –, 1, 8 | Two-factor login: `off`, `optional` or `required` |
-| `manual.enable`, `language`, `groups`, `hidden`, `panel` | `true`, `english`, both groups on, `[]`, `true` | User manual under each page (section 6.11). Admin > Panel settings overrides it |
+| `manual.enable`, `language`, `groups`, `hidden`, `panel` | `true`, `english`, Super Admin pages on and project pages off, `[]`, `true` | User manual under each page (section 6.11). Admin > Panel settings overrides it |
 | `check_route_permission`, `check_menu_roles` | `true` | Enforce permissions on routes; hide menu items by role |
 | `default_avatar` | `/vendor/super-admin/super-admin/gfx/user.svg` | Avatar when none is uploaded |
 | `map_provider` | `openstreetmaps` | `openstreetmaps`, `google`, `tencent`, `yandex` for the map field |
@@ -331,7 +331,7 @@ Entries are kept forever, until someone runs `php artisan admin:history --prune=
 
 ![Panel settings](images/journeys/panel-settings.png)
 
-Each page has a short manual under its content, and the **?** button in the top bar opens it. **Admin > Panel settings** shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the **Super Admin pages** (the panel and its extensions) and the **Project pages** (your own application) have separate switches, so you can keep the manuals of your own pages and hide the rest.
+The pages of the panel and its extensions have a short manual under their content, and the **?** button in the top bar opens it. **Admin > Panel settings** shows or hides the manuals, sets their language (English, Bangla or both) and hides them on single pages. From 2.2.0 the **Super Admin pages** (the panel and its extensions) and the **Project pages** (your own application) have separate switches. The project pages are hidden by default (from 2.2.1); set them to **Show** when you want the manuals on your own pages too.
 
 ---
 

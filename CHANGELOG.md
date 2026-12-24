@@ -2,6 +2,12 @@
 
 Documentation: https://super-admin.org/laravel/
 
+## v2.2.1 - 2026-12-24
+
+### Changed
+
+- The user manuals show only on the Super Admin pages (the panel and its extensions) by default. To show them on the pages of your application too, manuals you wrote with `Admin::manual()` included, set **Project pages** to Show on Admin > Panel settings, run `php artisan admin:manual --project=show`, or set `manual.groups.project` to `true` in `config/admin.php`. A choice already saved in the panel with 2.2.0, or set in your `config/admin.php`, stays as it is.
+
 ## v2.2.0 - 2026-12-23
 
 ### Security

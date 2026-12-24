@@ -228,14 +228,15 @@ return [
     | User manual
     |--------------------------------------------------------------------------
     |
-    | Each page shows a short manual under its content: what the page is for,
+    | A page can show a short manual under its content: what the page is for,
     | what to set up first, numbered steps that can be marked on the page,
     | and a link to the full manual with pictures on super-admin.org.
     |
     | enable:   show the manuals ('ADMIN_MANUAL', true or false)
     | language: 'english', 'bangla' or 'both' ('ADMIN_MANUAL_LANGUAGE')
     | groups:   show the manuals of the panel's own pages and its extensions
-    |           (super_admin) and of your application's pages (project)
+    |           (super_admin) and of your application's pages (project). Those of
+    |           your application are hidden until you set project to true
     | hidden:   pages that show no manual, such as ['auth/login', 'auth/logs']
     | panel:    allow administrators to change these on Admin > Panel settings.
     |           Set to false to always use the values above.
@@ -249,7 +250,7 @@ return [
         'language' => env('ADMIN_MANUAL_LANGUAGE', 'english'),
         'groups' => [
             'super_admin' => true,
-            'project' => true,
+            'project' => false,
         ],
         'hidden' => [],
         'panel' => true,

@@ -448,18 +448,18 @@ If a value changed again later, the page lists it and asks before it overwrites 
 
 *Admin → Panel settings*
 
-Every page has a short manual under its content; the **?** button in the top bar opens it. On this page you choose which manuals are shown, for every user.
+The pages of the panel have a short manual under their content; the **?** button in the top bar opens it. The pages of your own application show one only when you turn it on here. On this page you choose which manuals are shown, for every user.
 
 | # | What it is |
 | --- | --- |
 | 1 | **Manuals** – show or hide all manuals. |
 | 2 | **Language** – English, Bangla or both. |
-| 3 | **Super Admin pages** and **Project pages** – show or hide the manuals of the panel (and its extensions) and those of your own application separately. From 2.2.0. |
+| 3 | **Super Admin pages** and **Project pages** – show or hide the manuals of the panel (and its extensions) and those of your own application separately. From 2.2.0. The project pages are hidden by default (from 2.2.1). |
 | 4 | **Pages without a manual** – tick single pages that show none. |
 | 5 | **Save** – applies to every user at once. |
 | 6 | **Other settings** – the template of the panel and two-factor login. |
 
-> **Tip:** Your staff know the panel but not your application? Hide the Super Admin pages and keep the project pages.
+> **Tip:** Your staff need help with your own pages too? Set **Project pages** to **Show** and press **Save**.
 
 ## 11. For developers
 
