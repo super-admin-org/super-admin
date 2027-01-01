@@ -13,6 +13,7 @@ use SuperAdmin\Admin\Auth\TwoFactor\TwoFactor;
 use SuperAdmin\Admin\History\ChangeHistory;
 use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Manual\ManualManager;
+use SuperAdmin\Admin\Template\ColorMode;
 use SuperAdmin\Admin\Template\TemplateManager;
 
 class AdminServiceProvider extends ServiceProvider
@@ -253,6 +254,7 @@ class AdminServiceProvider extends ServiceProvider
             return $templates;
         });
 
+        $this->app->singleton(ColorMode::class);
         $this->app->singleton(TwoFactor::class);
         $this->app->singleton(ManualManager::class);
         $this->app->singleton(Upgrade::class);

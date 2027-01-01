@@ -1,0 +1,17 @@
+/* Dark colours that scripts/dark.js cannot work out from the bright ones. It adds these rules after its own. */
+:root[data-bs-theme=dark] { --sa-sidebar-bg: rgba(8, 13, 26, 0.92); --sa-surface-bg: rgba(30, 41, 59, 0.72); }
+:where([data-bs-theme=dark]) body { color: #cbd5e1; }
+:where([data-bs-theme=dark]) .glass-bg { background: linear-gradient(135deg, #0b1120 0%, #0f172a 50%, #1a1838 100%) fixed; }
+:where([data-bs-theme=dark]) .glass-card { background: rgba(30, 41, 59, 0.72); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35); }
+:where([data-bs-theme=dark]) .glass-header { background: rgba(15, 23, 42, 0.8); border-color: rgba(148, 163, 184, 0.15); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3); }
+:where([data-bs-theme=dark]) .glass-input:not(:disabled) { background-color: rgba(15, 23, 42, 0.6); }
+:where([data-bs-theme=dark]) body.sa-login { background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 55%, #3b1d4f 100%) !important; }
+:where([data-bs-theme=dark]) img[data-qr], :where([data-bs-theme=dark]) .sa-qr { background: #fff; }
+.dropdown-item[data-color-mode-set].active { font-weight: 600; }
+[data-color-mode-icon][hidden] { display: none; }
+:where([data-bs-theme=dark]) input[type=range] { accent-color: #60a5fa; }
+/* The small pictures on the page Templates keep the colors of their template. */
+:where([data-bs-theme=dark]) .sa-preview .bg-white\/80 { background-color: rgba(255, 255, 255, 0.8); }
+:where([data-bs-theme=dark]) .text-dark { color: #e2e8f0 !important; }
+[data-bs-theme=dark] :is(font, code span):is([style*="#0000BB"], [color="#0000BB"]) { color: #93c5fd !important; }
+[data-bs-theme=dark] :is(font, code span):is([style*="#000000"], [color="#000000"]) { color: inherit !important; }

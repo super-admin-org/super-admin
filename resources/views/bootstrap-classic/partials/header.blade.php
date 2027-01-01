@@ -27,6 +27,19 @@
                 </button>
             </li>
 
+            <li class="nav-item dropdown d-flex align-items-center" data-manual="colors">
+                <button type="button" class="btn btn-link link-secondary px-2" data-bs-toggle="dropdown" aria-expanded="false" title="{{ admin_text('panel.colors') }}" aria-label="{{ admin_text('panel.colors') }}">
+                    @foreach(\SuperAdmin\Admin\Template\ColorMode::MODES as $mode => $icon)
+                        <i class="{{ $icon }}" data-color-mode-icon="{{ $mode }}" @if($mode !== 'light') hidden @endif></i>
+                    @endforeach
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    @foreach(\SuperAdmin\Admin\Template\ColorMode::MODES as $mode => $icon)
+                        <li><button type="button" class="dropdown-item" data-color-mode-set="{{ $mode }}"><i class="{{ $icon }}"></i> {{ admin_text('panel.color_'.$mode) }}</button></li>
+                    @endforeach
+                </ul>
+            </li>
+
             <li class="nav-item">
                 <div class="dropdown user-menu d-flex align-items-center px-3" data-manual="user-menu" href="#" role="button" id="user-menu-link" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="bg-light inline rounded-circle user-image">

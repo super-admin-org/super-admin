@@ -7,7 +7,7 @@
                 @if($template['preview'])
                     <img src="{{ $template['preview'] }}" alt="{{ $template['label'] }}" class="w-full h-36 object-cover rounded-xl border border-gray-200/60">
                 @else
-                    <div class="h-36 rounded-xl overflow-hidden border border-gray-200/60 flex" style="background: {{ $template['swatches']['background'] }}" aria-hidden="true">
+                    <div class="sa-preview h-36 rounded-xl overflow-hidden border border-gray-200/60 flex" style="background: {{ $template['swatches']['background'] }}" aria-hidden="true">
                         <div class="w-1/4 h-full p-2 space-y-1.5" style="background: {{ $template['swatches']['sidebar'] }}">
                             <div class="h-2 w-3/4 rounded-full" style="background: {{ $template['swatches']['primary'] }}"></div>
                             <div class="h-1.5 w-full rounded-full bg-gray-400/40"></div>

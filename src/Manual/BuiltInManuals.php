@@ -155,6 +155,7 @@ class BuiltInManuals
             'dashboard' => Manual::make('Dashboard')
                 ->intro('The dashboard is the first page after login.', 'লগইনের পরে প্রথম পেজ হলো ড্যাশবোর্ড।')
                 ->step('[data-manual="sidebar"]', 'Open the pages you may use from the menu on the left.', 'বাঁয়ের মেনু থেকে আপনার অনুমতি থাকা পেজগুলো খুলুন।')
+                ->step('[data-manual="colors"]', 'The sun, moon or screen at the top right picks the colors: Bright, Dark or System, which follows your device.', 'উপরে ডানে সূর্য, চাঁদ বা স্ক্রিনের আইকন থেকে রং বেছে নিন: উজ্জ্বল, ডার্ক, অথবা সিস্টেম, যা আপনার ডিভাইসের রং অনুসরণ করে।')
                 ->step('[data-manual="user-menu"]', 'Your name, at the top right, opens your settings, two-factor login and Logout.', 'উপরে ডানে আপনার নাম চাপলে নিজের সেটিংস, টু-ফ্যাক্টর লগইন ও লগআউট পাবেন।')
                 ->step('[data-manual="manual-open"]', 'The ? button at the top opens the help of any page.', 'উপরের ? বাটন যেকোনো পেজের সাহায্য খোলে।')
                 ->docs('dashboard'),

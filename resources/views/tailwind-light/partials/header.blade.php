@@ -28,6 +28,20 @@
                 <i class="icon-question-circle text-lg"></i>
             </button>
 
+            {{-- Colors: bright, dark, or those of the device --}}
+            <div class="relative" data-manual="colors">
+                <button type="button" data-sa-toggle="dropdown" class="p-2 rounded-lg text-gray-500 hover:bg-white/50 hover:text-gray-700 transition-colors" title="{{ admin_text('panel.colors') }}" aria-label="{{ admin_text('panel.colors') }}">
+                    @foreach(\SuperAdmin\Admin\Template\ColorMode::MODES as $mode => $icon)
+                        <i class="{{ $icon }} text-lg" data-color-mode-icon="{{ $mode }}" @if($mode !== 'light') hidden @endif></i>
+                    @endforeach
+                </button>
+                <div data-sa-dropdown class="hidden absolute right-0 mt-2 w-40 glass-panel-solid rounded-xl shadow-glass-lg overflow-hidden animate-slide-down z-50 p-2">
+                    @foreach(\SuperAdmin\Admin\Template\ColorMode::MODES as $mode => $icon)
+                        <button type="button" class="dropdown-item w-full text-left flex items-center gap-2 px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-gray-100/60 transition-colors" data-color-mode-set="{{ $mode }}"><i class="{{ $icon }} w-4 text-center"></i> {{ admin_text('panel.color_'.$mode) }}</button>
+                    @endforeach
+                </div>
+            </div>
+
             {{-- User dropdown --}}
             <div class="relative">
                 <button data-sa-toggle="dropdown" data-manual="user-menu" class="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/50 transition-colors cursor-pointer">

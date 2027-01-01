@@ -8,7 +8,7 @@
                     @if($template['preview'])
                         <img src="{{ $template['preview'] }}" alt="{{ $template['label'] }}" class="w-100 rounded border" style="height: 9rem; object-fit: cover;">
                     @else
-                        <div class="d-flex rounded border overflow-hidden" style="height: 9rem; background: {{ $template['swatches']['background'] }};" aria-hidden="true">
+                        <div class="sa-preview d-flex rounded border overflow-hidden" style="height: 9rem; background: {{ $template['swatches']['background'] }};" aria-hidden="true">
                             <div class="h-100 p-2" style="width: 25%; background: {{ $template['swatches']['sidebar'] }};">
                                 <div class="rounded-pill mb-2" style="height: .5rem; width: 75%; background: {{ $template['swatches']['primary'] }};"></div>
                                 <div class="rounded-pill mb-1" style="height: .375rem; background: rgba(156, 163, 175, .4);"></div>

@@ -1,4 +1,21 @@
 <div class="grid gap-6 lg:grid-cols-3">
+    <div class="lg:col-span-3 glass-card p-6" data-manual="color-mode">
+        <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+            <i class="icon-palette text-primary-500"></i> {{ admin_text('panel.colors') }}
+        </h2>
+        <form method="POST" action="{{ route('admin.auth.panel.update') }}" class="mt-3 flex flex-wrap items-center gap-3">
+            @csrf
+            @method('PUT')
+            <select name="color_mode" class="glass-input w-64" aria-label="{{ admin_text('panel.colors') }}" {{ $canStore ? '' : 'disabled' }}>
+                @foreach($colorModes as $value => $label)
+                    <option value="{{ $value }}" {{ $colorMode === $value ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="glass-btn-primary" {{ $canStore ? '' : 'disabled' }}><i class="icon-save"></i> {{ admin_text('panel.save') }}</button>
+        </form>
+        <p class="text-xs text-gray-500 mt-2">{{ admin_text('panel.colors_help') }}</p>
+    </div>
+
     <div class="lg:col-span-2 glass-card p-6">
         <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
             <i class="icon-question-circle text-primary-500"></i> {{ admin_text('panel.manual') }}

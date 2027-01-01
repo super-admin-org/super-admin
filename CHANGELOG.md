@@ -2,6 +2,22 @@
 
 Documentation: https://super-admin.org/laravel/
 
+## v2.3.0 - 2026-12-30
+
+### Added
+
+- Dark colors. The top bar and the login pages have a switch with Bright, Dark and System, which follows the device. Each browser remembers its own choice. Both templates have dark colors.
+- Admin > Panel settings > Colors sets the colors for everyone who did not pick their own. The default is `color_mode` in `config/admin.php` or `ADMIN_COLOR_MODE` in `.env`: `light`, `dark` or `system`. It stays bright unless you change it.
+
+### Fixed
+
+- The text in dropdowns of the template Tailwind Light was cut off at the bottom.
+
+### Upgrade
+
+- Run `php artisan admin:upgrade`, which publishes the new assets, and reload the browser.
+- Views of your own templates and copied views keep working in bright colors. For the switch, compare your copies of `partials/header.blade.php`, `index.blade.php` and `login.blade.php` with the new ones.
+
 ## v2.2.1 - 2026-12-24
 
 ### Changed

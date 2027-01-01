@@ -75,6 +75,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | super-admin colors
+    |--------------------------------------------------------------------------
+    |
+    | The colors of the panel: 'light', 'dark', or 'system', which follows the
+    | device of the user. Admin > Panel settings can change this value, and
+    | every user can pick their own in the top bar.
+    |
+    */
+    'color_mode' => env('ADMIN_COLOR_MODE', 'light'),
+
+    /*
+    |--------------------------------------------------------------------------
     | super-admin upgrade notice
     |--------------------------------------------------------------------------
     |

@@ -10,12 +10,13 @@
     <link rel="shortcut icon" href="{{$favicon}}">
     @endif
 
-    <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin.css') }}">
+    {!! Admin::colorMode()->script() !!}
     <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin-icons.css') }}">
     <link rel="stylesheet" href="{{ Admin::asset('super-admin/css/super-admin-manual.css') }}">
+    <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin.css') }}">
 </head>
 
-<body class="h-full antialiased"
+<body class="sa-login h-full antialiased"
     @if(config('admin.login_background_image'))
         style="background: url({{ config('admin.login_background_image') }}) no-repeat center center; background-size: cover;"
     @else

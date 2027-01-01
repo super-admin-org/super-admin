@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use SuperAdmin\Admin\Facades\Admin;
 use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Manual\ManualManager;
+use SuperAdmin\Admin\Template\ColorMode;
 
 /**
  * Admin > Panel settings: settings for the whole panel, such as the user
@@ -32,12 +33,19 @@ class PanelController extends Controller
                 'isStored' => $manuals->isStored(),
                 'locked' => ! $manuals->panelEnabled() || ! $manuals->canStore(),
                 'lockedReason' => ! $manuals->panelEnabled() ? admin_text('panel.panel_disabled') : admin_text('panel.not_migrated'),
+                'colorMode' => Admin::colorMode()->isStored() ? Admin::colorMode()->current() : '',
+                'colorModes' => $this->colorModes(),
+                'canStore' => $manuals->canStore(),
                 'links' => $this->links($manuals),
             ]));
     }
 
     public function update(Request $request): RedirectResponse
     {
+        if ($request->has('color_mode')) {
+            return $this->updateColors($request);
+        }
+
         $manuals = Admin::manual();
 
         if ($response = $this->refuseWhenLocked($manuals)) {
@@ -71,6 +79,28 @@ class PanelController extends Controller
         return redirect()->route('admin.auth.panel.index');
     }
 
+    /**
+     * Save the colors of the panel. An empty choice goes back to the config.
+     */
+    protected function updateColors(Request $request): RedirectResponse
+    {
+        if (! Admin::manual()->canStore()) {
+            admin_toastr(admin_text('panel.not_migrated'), 'error');
+
+            return redirect()->route('admin.auth.panel.index');
+        }
+
+        $validated = $request->validate([
+            'color_mode' => ['nullable', Rule::in(array_keys(ColorMode::MODES))],
+        ]);
+
+        Admin::colorMode()->save($validated['color_mode'] ?? null);
+
+        admin_toastr(admin_text('panel.colors_saved'));
+
+        return redirect()->route('admin.auth.panel.index');
+    }
+
     public function destroy(): RedirectResponse
     {
         $manuals = Admin::manual();
@@ -97,6 +127,20 @@ class PanelController extends Controller
         }
 
         return redirect()->route('admin.auth.panel.index');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function colorModes(): array
+    {
+        $modes = ['' => admin_text('panel.colors_default', ['mode' => admin_text('panel.color_'.Admin::colorMode()->configured())])];
+
+        foreach (array_keys(ColorMode::MODES) as $mode) {
+            $modes[$mode] = admin_text('panel.color_'.$mode);
+        }
+
+        return $modes;
     }
 
     /**

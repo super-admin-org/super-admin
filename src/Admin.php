@@ -18,6 +18,7 @@ use SuperAdmin\Admin\History\ChangeHistory;
 use SuperAdmin\Admin\Layout\Content;
 use SuperAdmin\Admin\Manual\Manual;
 use SuperAdmin\Admin\Manual\ManualManager;
+use SuperAdmin\Admin\Template\ColorMode;
 use SuperAdmin\Admin\Template\TemplateManager;
 use SuperAdmin\Admin\Traits\HasAssets;
 use SuperAdmin\Admin\Widgets\Navbar;
@@ -34,7 +35,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '2.2.1';
+    public const VERSION = '2.3.0';
 
     /**
      * @var Navbar
@@ -458,6 +459,14 @@ class Admin
     public static function template(): TemplateManager
     {
         return app(TemplateManager::class);
+    }
+
+    /**
+     * The colors of the panel: bright, dark, or those of the user's device.
+     */
+    public static function colorMode(): ColorMode
+    {
+        return app(ColorMode::class);
     }
 
     /**

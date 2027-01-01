@@ -10,8 +10,10 @@
 		<link rel="shortcut icon" href="{{$favicon}}">
 		@endif
 
+		{!! Admin::colorMode()->script() !!}
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/styles.css")}}">
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-manual.css")}}">
+		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-dark.css")}}">
 	</head>
 	<body class="bg-light" @if(config('admin.login_background_image'))style="background: url({{config('admin.login_background_image')}}) no-repeat;background-size: cover;"@endif>
 		<div class="d-flex justify-content-center align-items-center h-100">

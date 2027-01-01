@@ -1,0 +1,24 @@
+/* Dark colours of Bootstrap Classic that scripts/dark.js cannot work out from the bright ones. It adds these rules after its own. */
+:root:where([data-bs-theme=dark]) {
+  --bs-body-color: #cbd5e1; --bs-body-color-rgb: 203, 213, 225; --bs-body-bg: #1b2430; --bs-body-bg-rgb: 27, 36, 48;
+  --bs-emphasis-color: #f1f5f9; --bs-secondary-color: #94a3b8; --bs-border-color: rgba(148, 163, 184, 0.2);
+  --bs-border-color-translucent: rgba(148, 163, 184, 0.15); --bs-tertiary-bg: #222d3b; --bs-code-color: #f472b6;
+}
+:where([data-bs-theme=dark]) body { background-color: #131a24; color: #cbd5e1; }
+:where([data-bs-theme=dark]) .bg-white, :where([data-bs-theme=dark]) .bg-body { background-color: rgba(27, 36, 48, var(--bs-bg-opacity, 1)) !important; }
+:where([data-bs-theme=dark]) .bg-light { background-color: rgba(34, 45, 59, var(--bs-bg-opacity, 1)) !important; }
+:where([data-bs-theme=dark]) body.bg-light { background-color: #131a24 !important; }
+:where([data-bs-theme=dark]) .text-dark, :where([data-bs-theme=dark]) .text-black, :where([data-bs-theme=dark]) .text-body { color: #e2e8f0 !important; }
+:where([data-bs-theme=dark]) .text-muted { color: #94a3b8 !important; }
+:where([data-bs-theme=dark]) .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+:where([data-bs-theme=dark]) .sa-preview .bg-white { background-color: #fff !important; }
+.dropdown-item[data-color-mode-set].active { font-weight: 600; }
+[data-color-mode-icon][hidden] { display: none; }
+:where([data-bs-theme=dark]) main#main { background-color: #131a24; }
+:where([data-bs-theme=dark]) .table, :where([data-bs-theme=dark]) .table > :not(caption) > * > *, :where([data-bs-theme=dark]) .table > :not(:first-child) { border-color: rgba(148, 163, 184, 0.2); }
+:where([data-bs-theme=dark]) .form-check-input:not(:checked), :where([data-bs-theme=dark]) input[type=checkbox]:not(:checked) { background-color: #0f1621; border-color: #64748b; }
+/* These two win over styles that a page loads after this file. */
+[data-bs-theme=dark] .ext-icon { color: #94a3b8; }
+[data-bs-theme=dark] .products-list > .item { background: transparent; border-bottom-color: rgba(148, 163, 184, 0.2); }
+[data-bs-theme=dark] :is(font, code span):is([style*="#0000BB"], [color="#0000BB"]) { color: #93c5fd !important; }
+[data-bs-theme=dark] :is(font, code span):is([style*="#000000"], [color="#000000"]) { color: inherit !important; }

@@ -4,7 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build && npm run dark",
+    "dark": "npm run dark:tailwind && npm run dark:bootstrap",
+    "dark:tailwind": "node scripts/dark.js @resources/assets/nprogress/nprogress.css @resources/assets/sweetalert2/sweetalert2.min.css @resources/assets/toastify-js/toastify.css @resources/assets/flatpickr/flatpicker-custom.css @resources/assets/choicesjs/styles/choices.min.css @resources/assets/sortablejs/nestable.css @resources/assets/dual-listbox/dual-listbox.css @resources/assets/super-admin/css/super-admin-manual.css resources/assets/tailwind-light/dist/super-admin.css +resources/assets/tailwind-light/css/dark.css",
+    "dark:bootstrap": "node scripts/dark.js @resources/assets/nprogress/nprogress.css @resources/assets/sweetalert2/sweetalert2.min.css @resources/assets/toastify-js/toastify.css @resources/assets/flatpickr/flatpicker-custom.css @resources/assets/choicesjs/styles/choices.min.css @resources/assets/sortablejs/nestable.css @resources/assets/super-admin/css/styles.css @resources/assets/super-admin/css/sa-tokens.css @resources/assets/super-admin/css/super-admin-manual.css +resources/assets/super-admin/css/dark-bootstrap.css resources/assets/super-admin/css/super-admin-dark.css"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.21",

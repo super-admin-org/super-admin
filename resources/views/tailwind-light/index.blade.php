@@ -11,6 +11,7 @@
     <link rel="shortcut icon" href="{{$favicon}}">
     @endif
 
+    {!! Admin::colorMode()->script() !!}
     {!! Admin::css() !!}
     <link rel="stylesheet" href="{{ Admin::asset('tailwind-light/dist/super-admin.css') }}">
     {!! Admin::headerJs() !!}

@@ -10,8 +10,10 @@
 		<link rel="shortcut icon" href="{{$favicon}}">
 		@endif
 
+		{!! Admin::colorMode()->script() !!}
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/styles.css")}}">
 		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-manual.css")}}">
+		<link rel="stylesheet" href="{{ Admin::asset("super-admin/css/super-admin-dark.css")}}">
 		<script src="{{ Admin::asset("bootstrap5/bootstrap.bundle.min.js")}}"></script>
 
 	</head>

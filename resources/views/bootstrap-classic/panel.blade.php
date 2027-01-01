@@ -1,4 +1,22 @@
 <div class="row g-4">
+    <div class="col-12">
+        <div class="card" data-manual="color-mode">
+            <div class="card-body">
+                <h5 class="card-title"><i class="icon-palette text-primary"></i> {{ admin_text('panel.colors') }}</h5>
+                <form method="POST" action="{{ route('admin.auth.panel.update') }}" class="d-flex flex-wrap align-items-center gap-2">
+                    @csrf
+                    @method('PUT')
+                    <select name="color_mode" class="form-select" style="width: 16rem;" aria-label="{{ admin_text('panel.colors') }}" {{ $canStore ? '' : 'disabled' }}>
+                        @foreach($colorModes as $value => $label)
+                            <option value="{{ $value }}" {{ $colorMode === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn btn-primary" {{ $canStore ? '' : 'disabled' }}><i class="icon-save"></i> {{ admin_text('panel.save') }}</button>
+                </form>
+                <small class="text-muted">{{ admin_text('panel.colors_help') }}</small>
+            </div>
+        </div>
+    </div>
     <div class="col-lg-8">
         <div class="card">
             <div class="card-body">

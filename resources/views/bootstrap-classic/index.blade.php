@@ -12,6 +12,7 @@
     <link rel="shortcut icon" href="{{$favicon}}">
     @endif
 
+    {!! Admin::colorMode()->script() !!}
     {!! Admin::css() !!}
     {!! Admin::headerJs() !!}
     {!! Admin::js() !!}
